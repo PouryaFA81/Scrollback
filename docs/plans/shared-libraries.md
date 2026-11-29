@@ -78,8 +78,8 @@ So the honest split is:
 - **Each app's own:** colours, glass, springs and type. Scrollback keeps its glass look in
   `:core:design` for its own standalone apps, and Nagisumi keeps its Ink & Paper tokens.
 
-This needs the owner's decision (below), because Nagisumi's roadmap currently counts on a shared
-design library.
+Decided: neutral pieces only (see Decisions). Nagisumi's roadmap still says "design library",
+so its Phase 1 wording should change to match when Nagisumi starts using these libraries.
 
 ## Steps
 
