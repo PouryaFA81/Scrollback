@@ -102,8 +102,8 @@ app.scrollback
 │                    convert, nearby, watch, about (open-source licenses)
 ├── files/           file manager backends (Raw java.io / SAF / MediaStore), sort, names, clipboard ops, archives
 ├── accounts/        server accounts + Keystore-encrypted credentials, ServerManager, music servers
-├── remote/          OkHttp + RemoteAuth, redirects, ServerProbe, WebDAV, Nextcloud Login Flow v2,
-│                    Subsonic + Jellyfin clients (music and video), SFTP/SMB (remote/fs), downloads
+├── remote/          WebDAV, Nextcloud Login Flow v2, Subsonic + Jellyfin clients (music and
+│                    video), SFTP/SMB (remote/fs), downloads. The HTTP core is in :core:net (below)
 ├── player/          Media3 factory (local direct, remote via cache -> resolver -> OkHttp), MusicService, MusicPlayer, AudioArt
 ├── fullplayer/      Scrollback Player: libVLC engine, activity, service, loopback stream, play queue, prefs
 ├── watch/           Jellyfin Watch models
@@ -115,6 +115,13 @@ app.scrollback
 ├── sync/            Nextcloud library sync (LWW model + engine)
 └── ui/              theme tokens, glass components, swipe tabs, navigation
 ```
+
+Since 0.17 the network core is its own library module, `:core:net`
+(`core/net/src/main/java/app/scrollback/remote/`): `Http` and `RemoteAuth`, `Redirects`,
+`ServerProbe` and `Explain` (Test connection), `DirectAddress` (alternate address) and
+`LocalNetwork` (Android 17 permission). It keeps the `app.scrollback.remote` package, depends on
+nothing in `:app`, and is the first library Nagisumi can use. See
+[docs/plans/shared-libraries.md](plans/shared-libraries.md) once that plan is merged.
 
 Every feed, the player, sharing and the duplicate finder go through `MediaSource`
 (`scan()`, `playback()` → URI + headers, `byteSource()`, `delete()`, `shareUri()`), so local and
