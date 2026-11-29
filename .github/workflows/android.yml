@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pourya FA
-# Build, unit tests, lint and the privacy guard on every pull request and push to main.
+# Build, unit tests and lint for every module, plus the privacy guard, on every pull request and
+# push to main.
 # Debug only: release signing needs the local keystore/, which never reaches GitHub.
 name: Android
 
@@ -28,6 +29,6 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
       - name: Build, unit tests and lint
-        run: ./gradlew --console=plain :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+        run: ./gradlew --console=plain assembleDebug testDebugUnitTest lintDebug
       - name: Privacy guard
         run: scripts/check-private.sh
