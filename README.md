@@ -335,7 +335,7 @@ From [ROADMAP.md](ROADMAP.md):
 - [x] **0.14** Server connections, hide duplicates across servers, GPL-3.0-or-later
 - [x] **0.14.1** Privacy clean-up; VERT server is now vert.sh or your own (Custom)
 - [x] **0.15** Auto scroll, hold for 2×, keep screen on, Saved folder chooser, the feed keeps your place, Android 17 local network permission for servers
-- [ ] **0.16** Polish: swipe between sub-tabs everywhere, size discipline (coming soon)
+- [ ] **0.16** Polish: swipe between Random and Saved in the feed, size discipline (coming soon)
 - [ ] **Later** Feed and gallery upgrades, music depth (offline cache, lyrics, Android Auto),
   file-manager power features, a public repository, F-Droid and Persian localisation (coming soon)
 

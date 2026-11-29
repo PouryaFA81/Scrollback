@@ -13,8 +13,13 @@ Ready-to-paste release notes for each version are in [docs/releases](docs/releas
 
 See [ROADMAP.md](ROADMAP.md) for the full plan. Next up (0.16, polish):
 
-- Swipe between sub-tabs in more places: the Feed's Random | Saved and the Watch sections
 - Keeping the download size in check
+
+### Added
+
+- **Swipe between Random and Saved.** On the Feed tab, swipe left or right to switch between
+  **Random** and **Saved**, like the sub-tabs in Library, Music and Watch. Swiping up and down,
+  dragging the progress line and holding for 2× work as before.
 
 ## [0.15.0] - 2026-11-20
 

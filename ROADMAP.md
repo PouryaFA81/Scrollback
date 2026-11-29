@@ -105,10 +105,14 @@ and SECURITY.md with a contact address.
 
 ## Phase A3: Polish (0.16)
 
-1. **Swipe between sub-tabs.** A HorizontalPager synced with the segmented/chip tabs: Library
+1. **Swipe between sub-tabs.** Swipe left or right to move between the segmented/chip tabs: Library
    (Liked, Playlists, History, Search…), the Feed's Random|Saved, Music (Songs, Artists, Albums, Folders) and
-   the Watch sections. It is deliberately left out of the vertical feed, the video player, file lists with swipe actions,
-   the bottom nav and image zoom, where it would fight existing gestures.
+   the Watch sections. Library and Music have swiped since 0.8 and Watch since 0.12 (`swipeTabs`, which
+   switches when you let go). 0.16 adds the Feed's Random|Saved: the swipe sits on the whole feed and only
+   starts after horizontal touch slop, so the vertical pager, the seek bar and hold for 2× keep their
+   gestures. It stays out of the video player, file lists with swipe actions, the bottom nav and image
+   zoom, where it would fight existing gestures. A HorizontalPager where the page follows your finger
+   is still an option for later.
 2. **Size discipline.** R8 plus resource shrinking, ABI splits (arm64-v8a, armeabi-v7a, universal) since
    0.6.0, and a per-release size table. Native players (libVLC) go in per-ABI APKs only.
 3. ~~**Player decoder label.**~~ Done in 0.15: the label checks the phone's hardware decoders for the
