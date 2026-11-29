@@ -1,6 +1,7 @@
 # 0.17 plan: shared libraries
 
-Status: **proposal, not started.** Written 2026-11-29 for the owner to review. No code changes yet.
+Status: **decided, not started.** Written 2026-11-29; the owner chose the recommended option for
+all four decisions the same day. No code changes yet.
 
 ## Why
 
@@ -103,10 +104,11 @@ before and after goes in the PR.
 - **Two HTTP stacks for a while.** Nagisumi already has its own small OkHttp client for Nextcloud
   sign-in. It keeps working until step 4 replaces it, so nothing breaks in between.
 
-## Decisions for the owner
+## Decisions (2026-11-29, the owner picked the recommended option for each)
 
-1. **Design library scope:** share only neutral pieces (recommended), or the full glass design?
-2. **Publishing:** composite build now plus JitPack for CI (recommended), or GitHub Packages?
-3. **First libraries:** `:core:net` and `:core:design` in 0.17, servers later (recommended), or
-   servers in 0.17 too?
-4. **CI first:** add the build-and-test workflow before step 1 (recommended)?
+1. **Design library scope:** share only neutral pieces (haptics, `swipeTabs`, the local-network
+   prompt logic). Colours, glass, springs and type stay each app's own.
+2. **Publishing:** a Gradle composite build while working on one machine, plus JitPack tags for
+   Nagisumi's CI. Not GitHub Packages.
+3. **First libraries:** `:core:net` and `:core:design` in 0.17. The servers library comes later.
+4. **CI first:** add a build-and-test workflow to Scrollback (step 0) before any code moves.

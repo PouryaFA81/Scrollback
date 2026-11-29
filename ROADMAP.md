@@ -114,11 +114,11 @@ and SECURITY.md with a contact address.
 3. ~~**Player decoder label.**~~ Done in 0.15: the label checks the phone's hardware decoders for the
    video's format and size, so AV1 and MPEG-2 on the A54 show SW.
 
-## 0.17: Shared libraries (proposal)
+## 0.17: Shared libraries (planned)
 
 Split the network core and neutral design pieces into library modules (`:core:net`,
 `:core:design`) that Nagisumi and later standalone apps can use, with no change for Scrollback
-users. Plan and open decisions: [docs/plans/shared-libraries.md](docs/plans/shared-libraries.md).
+users. CI comes first. Plan and decisions: [docs/plans/shared-libraries.md](docs/plans/shared-libraries.md).
 
 ## Phase B: Feed and gallery quality (next)
 
