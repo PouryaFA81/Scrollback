@@ -13,6 +13,8 @@ At the top of the Feed tab there is a **Random | Saved** switch.
 - **Saved** shows your videos by the date of the file, which is usually when you saved it. Tap the
   **arrows** button next to the switch to flip between **newest first** and **oldest first**.
 
+You can also swipe left or right anywhere on the feed to switch between Random and Saved.
+
 ### Watch one folder in order
 
 In **Saved**, a folder chip (**All folders ▾**) sits under the top bar. Tap it to pick **All

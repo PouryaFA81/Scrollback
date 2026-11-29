@@ -69,6 +69,7 @@ import app.scrollback.ui.components.SegmentedToggle
 import app.scrollback.ui.components.LocalHazeState
 import app.scrollback.ui.components.NavItem
 import app.scrollback.ui.components.rememberHaptics
+import app.scrollback.ui.components.swipeTabs
 import app.scrollback.ui.theme.SbColors
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
@@ -293,11 +294,16 @@ private fun MainTabs(
             ) { t ->
                 when (t) {
                     "feed" -> {
+                        // One path for the Random | Saved toggle and the 0.16 left/right swipe, so
+                        // both save the choice and give the same haptic tick.
+                        val selectMode: (Int) -> Unit = { m ->
+                            if (m != feedMode) {
+                                haptics.tick(); feedMode = m
+                                container.appScope.launch { container.feedState.setMode(m) }
+                            }
+                        }
                         val toggle: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-                            SegmentedToggle(listOf("Random", "Saved"), feedMode, onSelect = {
-                                haptics.tick(); feedMode = it
-                                container.appScope.launch { container.feedState.setMode(it) }
-                            })
+                            SegmentedToggle(listOf("Random", "Saved"), feedMode, onSelect = selectMode)
                             if (feedMode == 0) {
                                 GlassIconButton(Icons.Outlined.Shuffle, "Reshuffle", onClick = {
                                     haptics.confirm()
@@ -317,7 +323,13 @@ private fun MainTabs(
                                 )
                             }
                         }
-                        if (feedMode >= 0) androidx.compose.runtime.key(feedMode) {
+                        // 0.16: swipe left/right on the feed to switch Random | Saved, like the
+                        // Library, Music and Watch sub-tabs. The swipe only starts after horizontal
+                        // touch slop, so the vertical pager, the seek bar (it consumes its drags)
+                        // and hold for 2× (it consumes until release) keep working.
+                        if (feedMode >= 0) Box(
+                            Modifier.fillMaxSize().swipeTabs(2, feedMode, selectMode),
+                        ) { androidx.compose.runtime.key(feedMode) {
                             FeedScreen(
                                 spec = if (feedMode == 0) FeedSpec.Random(seed) else FeedSpec.Saved(settings.savedNewestFirst, settings.savedFolder),
                                 startId = -1,
@@ -331,7 +343,7 @@ private fun MainTabs(
                                     })
                                 }) else null,
                             )
-                        }
+                        } }
                     }
                     "pictures" -> PicturesScreen(onOpen = openFeed)
                     "files" -> FilesHomeScreen(onBrowse = openBrowse, onCategory = openCategory, onOpenTool = openTool, onOpenDoc = { openTool("doc?file=${FileRoute.encodeFile(it)}") })
