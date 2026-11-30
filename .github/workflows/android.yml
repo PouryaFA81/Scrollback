@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pourya FA
-# Build, unit tests and lint for every module, plus the privacy guard, on every pull request and
-# push to main.
+# Build, unit tests and lint for every module, plus the privacy guard and gitleaks secret scan,
+# on every pull request and push to main.
 # Debug only: release signing needs the local keystore/, which never reaches GitHub.
 name: Android
 
@@ -32,3 +32,18 @@ jobs:
         run: ./gradlew --console=plain assembleDebug testDebugUnitTest lintDebug
       - name: Privacy guard
         run: scripts/check-private.sh
+
+  gitleaks:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
