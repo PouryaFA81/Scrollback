@@ -13,6 +13,12 @@ which contacts GitHub only when you tap it.
 
 No. There are no analytics, crash-reporting or advertising libraries in the app, and no ads.
 
+### Where can I find crash logs?
+
+Open **Settings → About → Crash log**. If Scrollback closes unexpectedly, the stack trace is saved
+only on your device (with URLs, tokens, LAN addresses and storage paths redacted). Nothing is sent
+unless you tap **Share log**, which opens Android's share sheet.
+
 ### Which Android versions are supported?
 
 Android 13 and newer.

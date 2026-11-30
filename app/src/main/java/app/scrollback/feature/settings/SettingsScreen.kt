@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.RepeatOne
 import androidx.compose.material.icons.outlined.Screenshot
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.FastForward
 import androidx.compose.material.icons.outlined.Visibility
@@ -42,8 +43,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.scrollback.BuildConfigInfo
+import app.scrollback.R
 import app.scrollback.data.prefs.Settings
 import app.scrollback.ui.LocalContainer
 import app.scrollback.ui.components.ConfirmDialog
@@ -58,7 +61,9 @@ import app.scrollback.ui.components.SettingsRow
 import app.scrollback.ui.components.collapsedState
 import app.scrollback.ui.components.rememberHaptics
 import app.scrollback.ui.theme.SbColors
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun SettingsScreen(
@@ -66,6 +71,7 @@ fun SettingsScreen(
     onOpenDuplicates: () -> Unit,
     onOpenServers: () -> Unit,
     onOpenLicenses: () -> Unit = {},
+    onOpenCrashLog: () -> Unit = {},
     onBack: (() -> Unit)? = null,
 ) {
     val container = LocalContainer.current
@@ -81,7 +87,12 @@ fun SettingsScreen(
     var settingPin by remember { mutableStateOf(false) }
     var confirmRemovePin by remember { mutableStateOf(false) }
     var askPinForHidden by remember { mutableStateOf(false) }
+    var crashCount by remember { mutableStateOf(0) }
+    val crashChanges by container.crashLog.changes.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(crashChanges) {
+        crashCount = withContext(Dispatchers.IO) { container.crashLog.count() }
+    }
 
     fun launch(block: suspend () -> Unit) { haptics.tick(); container.appScope.launch { block() } }
 
@@ -248,6 +259,17 @@ fun SettingsScreen(
                         "Scrollback ${BuildConfigInfo.versionName(ctx)}",
                         subtitle = "Offline-first and private. Nothing leaves this device unless you add a server or tap Check for update.",
                         icon = Icons.Outlined.Info,
+                    )
+                    RowDivider()
+                    SettingsRow(
+                        stringResource(R.string.crash_log_title),
+                        subtitle = when (crashCount) {
+                            0 -> stringResource(R.string.crash_log_settings_empty)
+                            1 -> stringResource(R.string.crash_log_settings_count_one)
+                            else -> stringResource(R.string.crash_log_settings_count_many, crashCount)
+                        },
+                        icon = Icons.Outlined.BugReport,
+                        onClick = onOpenCrashLog,
                     )
                     RowDivider()
                     SettingsRow(

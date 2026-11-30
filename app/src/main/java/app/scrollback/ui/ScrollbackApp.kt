@@ -207,10 +207,12 @@ private fun AppNav() {
                 onOpenDuplicates = { nav.navigate("duplicates") },
                 onOpenServers = { nav.navigate("servers") },
                 onOpenLicenses = { nav.navigate("licenses") },
+                onOpenCrashLog = { nav.navigate("crash_log") },
                 onBack = { nav.popBackStack() },
             )
         }
         composable("licenses") { app.scrollback.feature.about.OpenSourceLicensesScreen(onBack = { nav.popBackStack() }) }
+        composable("crash_log") { app.scrollback.feature.settings.CrashLogScreen(onBack = { nav.popBackStack() }) }
         composable("folders") { FoldersScreen(onBack = { nav.popBackStack() }) }
         composable("servers") { ServersScreen(onBack = { nav.popBackStack() }, onBrowseNextcloud = { nav.navigate("nextcloud/$it") }) }
         composable("nextcloud/{account}") { e -> NextcloudBrowseScreen(e.arguments?.getString("account").orEmpty(), onBack = { nav.popBackStack() }) }

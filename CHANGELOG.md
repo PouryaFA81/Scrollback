@@ -9,6 +9,12 @@ Ready-to-paste release notes for each version are in [docs/releases](docs/releas
 
 ## [Unreleased]
 
+### Added
+
+- **Local crash log.** Uncaught crashes are saved on your device under **Settings → About → Crash
+  log**, with URLs, tokens, LAN addresses and storage paths redacted. Nothing is uploaded; tap
+  **Share log** to export through Android's share sheet, or **Clear crash log** to remove entries.
+
 ### Coming soon
 
 See [ROADMAP.md](ROADMAP.md) for the full plan. Next up (0.16, polish):

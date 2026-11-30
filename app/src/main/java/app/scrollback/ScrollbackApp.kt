@@ -16,13 +16,15 @@ class ScrollbackApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        val crashStore = app.scrollback.core.crash.CrashLogStore(java.io.File(filesDir, "crash_logs"))
+        app.scrollback.core.crash.CrashReporter.install(this, crashStore)
         // sshj needs the full BouncyCastle provider; Android ships a stripped one under the same name.
         // Appended last so platform providers (AndroidKeyStore, Conscrypt) keep priority.
         runCatching {
             java.security.Security.removeProvider("BC")
             java.security.Security.addProvider(org.bouncycastle.jce.provider.BouncyCastleProvider())
         }
-        container = AppContainer(this)
+        container = AppContainer(this, crashStore)
         container.appScope.launch { container.library.rescanAll(); container.syncSoon(force = true) }
     }
 
