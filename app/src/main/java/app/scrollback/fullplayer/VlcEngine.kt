@@ -239,10 +239,8 @@ class VlcEngine private constructor(private val app: Context, private val contai
     fun next() { if (hasNext) playIndex(index + 1) }
     fun prev() { if (timeMs > 5_000 || !hasPrev) seekTo(0) else playIndex(index - 1) }
 
-    private suspend fun resumeFor(item: PlayItem): Long {
-        val pos = if (item.mediaId >= 0) container.db.media().byId(item.mediaId)?.lastPositionMs ?: 0 else prefs.resumeFor(item.uri)
-        return pos
-    }
+    private fun resumeFor(item: PlayItem): Long =
+        if (item.mediaId >= 0) 0L else prefs.resumeFor(item.uri)
 
     /** The URI libVLC should open: library items go through their source (offline copy first); remote bytes via the loopback. */
     private suspend fun resolve(item: PlayItem): String {
@@ -359,10 +357,10 @@ class VlcEngine private constructor(private val app: Context, private val contai
 
     fun saveResume(force: Long? = null) {
         val item = current ?: return
+        if (item.mediaId >= 0) return
         val pos = force ?: PlayerMath.positionToSave(timeMs, lengthMs)
         if (force == null && timeMs <= 0) return
-        if (item.mediaId >= 0) container.appScope.launch { container.library.savePosition(item.mediaId, pos) }
-        else prefs.saveResume(item.uri, pos)
+        prefs.saveResume(item.uri, pos)
     }
 
     private fun releasePlayer() {

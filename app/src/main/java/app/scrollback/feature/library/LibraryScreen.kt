@@ -44,7 +44,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -275,7 +274,7 @@ private fun HistoryList(onOpen: (FeedSpec, Long) -> Unit) {
     var confirmClear by remember { mutableStateOf(false) }
     val list = history ?: return
     if (list.isEmpty()) {
-        EmptyState(Icons.Outlined.History, "No history yet", "Videos you watch appear here, and resume where you left off.")
+        EmptyState(Icons.Outlined.History, "No history yet", "Videos you watch appear here.")
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(SbSpace.s)) {
@@ -290,22 +289,11 @@ private fun HistoryList(onOpen: (FeedSpec, Long) -> Unit) {
                 subtitle = Fmt.relative(m.lastWatchedAt),
                 leading = { MediaThumb(m, Modifier.size(width = 44.dp, height = 64.dp).clip(RoundedCornerShape(10.dp))) },
                 onClick = { onOpen(FeedSpec.History, m.id) },
-                below = {
-                    if (m.durationMs > 0 && m.lastPositionMs > 0) {
-                        LinearProgressIndicator(
-                            progress = { (m.lastPositionMs.toFloat() / m.durationMs).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(2.dp).clip(SbRadius.Pill),
-                            color = SbColors.TextPrimary,
-                            trackColor = SbColors.GlassFillStrong,
-                            drawStopIndicator = {},
-                        )
-                    }
-                },
             )
         }
     }
     if (confirmClear) {
-        ConfirmDialog("Clear watch history?", "Resume positions are reset too.", "Clear", onConfirm = {
+        ConfirmDialog("Clear watch history?", "This empties your watch history list. Likes, playlists and your files are not affected.", "Clear", onConfirm = {
             container.appScope.launch { container.library.clearHistory() }
         }, onDismiss = { confirmClear = false }, destructive = true)
     }

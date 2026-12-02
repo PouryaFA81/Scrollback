@@ -82,7 +82,6 @@ object SyncJson {
                 if (v.hidden) put("hidden", true)
                 if (v.note.isNotEmpty()) put("note", v.note)
                 if (v.tags.isNotEmpty()) put("tags", JSONArray(v.tags))
-                if (v.lastPositionMs > 0) put("pos", v.lastPositionMs)
                 if (v.lastWatchedAt > 0) put("watchedAt", v.lastWatchedAt)
                 if (v.watchCount > 0) put("watchCount", v.watchCount)
                 put("t", v.updatedAt)
@@ -106,7 +105,7 @@ object SyncJson {
                 items[k] = ItemState(
                     liked = v.optBoolean("liked"), likedAt = v.optLong("likedAt"), hidden = v.optBoolean("hidden"),
                     note = v.optString("note", ""), tags = v.optJSONArray("tags")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
-                    lastPositionMs = v.optLong("pos"), lastWatchedAt = v.optLong("watchedAt"), watchCount = v.optInt("watchCount"),
+                    lastPositionMs = 0L, lastWatchedAt = v.optLong("watchedAt"), watchCount = v.optInt("watchCount"),
                     updatedAt = v.optLong("t"),
                 )
             }

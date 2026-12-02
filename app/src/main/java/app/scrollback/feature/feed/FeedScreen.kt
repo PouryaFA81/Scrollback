@@ -318,14 +318,6 @@ private fun FeedPager(
     var progress by remember { mutableFloatStateOf(0f) }
     var sheet by remember { mutableStateOf<FeedSheet?>(null) }
 
-    fun saveCurrentPosition() {
-        val id = currentId ?: return
-        val pos = player.currentPosition
-        val dur = player.duration
-        val save = if (dur > 0 && pos > dur - 2500) 0L else pos
-        container.appScope.launch { repo.savePosition(id, save) }
-    }
-
     // v0.15: auto scroll overrides "loop this video": a finished video always moves on.
     LaunchedEffect(settings.loopOne, settings.autoScroll) {
         player.repeatMode = if (settings.loopOne && !settings.autoScroll) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
@@ -341,7 +333,6 @@ private fun FeedPager(
 
     val settledItem = items.getOrNull(pagerState.settledPage)
     LaunchedEffect(settledItem?.id) {
-        saveCurrentPosition()
         setHold(false)
         endedId = null
         renderedItemId = null
@@ -351,8 +342,6 @@ private fun FeedPager(
             currentId = item.id
             val req = repo.playback(item)
             player.setMediaItem(MediaItem.fromUri(req.uri))
-            val resume = item.lastPositionMs
-            if (resume > 1500 && (item.durationMs <= 0 || resume < item.durationMs - 2500)) player.seekTo(resume)
             player.prepare()
             player.playWhenReady = true
             repo.markWatched(item.id)
@@ -378,7 +367,6 @@ private fun FeedPager(
             override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED && player.repeatMode == Player.REPEAT_MODE_OFF) {
-                    currentId?.let { id -> container.appScope.launch { repo.savePosition(id, 0) } }
                     endedId = currentId
                 }
             }
@@ -386,7 +374,6 @@ private fun FeedPager(
         player.addListener(listener)
         onDispose {
             player.removeListener(listener)
-            saveCurrentPosition()
             player.release()
         }
     }
@@ -412,7 +399,7 @@ private fun FeedPager(
     DisposableEffect(lifecycleOwner) {
         val obs = LifecycleEventObserver { _, e ->
             when (e) {
-                Lifecycle.Event.ON_PAUSE -> { resumed = false; setHold(false); saveCurrentPosition(); player.pause() }
+                Lifecycle.Event.ON_PAUSE -> { resumed = false; setHold(false); player.pause() }
                 Lifecycle.Event.ON_RESUME -> { resumed = true; if (currentId != null) player.play() }
                 else -> Unit
             }

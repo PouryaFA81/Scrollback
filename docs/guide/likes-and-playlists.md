@@ -42,5 +42,5 @@ Playlists are shared with the Music tab, so you can add songs to them too.
 
 ## History
 
-**Library → History** lists the videos you have watched, most recent first. Videos resume where you
-left off. Tap **Clear history** to empty the list; this also resets the resume positions.
+**Library → History** lists the videos you have watched, most recent first. Videos always start from
+the beginning when you open them again. Tap **Clear history** to empty the list.

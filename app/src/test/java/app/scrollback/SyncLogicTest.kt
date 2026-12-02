@@ -45,11 +45,24 @@ class SyncLogicTest {
 
     @Test fun jsonRoundTrip() {
         val doc = SyncDoc(
-            items = mapOf("nc:/Videos/a.mp4" to ItemState(liked = true, likedAt = 5, note = "hi \"there\"", tags = listOf("cats", "funny"), lastPositionMs = 1200, lastWatchedAt = 9, watchCount = 3, updatedAt = 10)),
+            items = mapOf("nc:/Videos/a.mp4" to ItemState(liked = true, likedAt = 5, note = "hi \"there\"", tags = listOf("cats", "funny"), lastPositionMs = 0L, lastWatchedAt = 9, watchCount = 3, updatedAt = 10)),
             playlists = mapOf("u1" to PlaylistState("Best", 1, listOf("nc:/Videos/a.mp4", "f:b.mp4|7"), 11)),
             updatedAt = 12,
         )
-        assertEquals(doc, SyncJson.decode(SyncJson.encode(doc)))
+        val encoded = SyncJson.encode(doc)
+        assertTrue(!encoded.contains("\"pos\""))
+        assertEquals(doc, SyncJson.decode(encoded))
+    }
+
+    @Test fun jsonDecodeIgnoresLegacyPos() {
+        val legacyJson = """
+            {"app":"scrollback","version":1,"updatedAt":12,"items":{"nc:/Videos/a.mp4":{"liked":true,"likedAt":5,"pos":4500,"watchedAt":9,"watchCount":3,"t":10}},"playlists":{}}
+        """.trimIndent()
+        val decoded = SyncJson.decode(legacyJson)
+        val item = decoded.items["nc:/Videos/a.mp4"]!!
+        assertEquals(0L, item.lastPositionMs)
+        assertEquals(9L, item.lastWatchedAt)
+        assertEquals(3, item.watchCount)
     }
 
     @Test fun keys() {
