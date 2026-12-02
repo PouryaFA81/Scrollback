@@ -4,6 +4,8 @@ package app.scrollback.feature.settings
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -52,6 +54,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 
+private const val EXPORT_FILE_NAME = "scrollback-crash-log.txt"
+
 /** Settings → About → Crash log. Local-only crash viewer with system share sheet export. */
 @Composable
 fun CrashLogScreen(onBack: () -> Unit) {
@@ -66,6 +70,10 @@ fun CrashLogScreen(onBack: () -> Unit) {
     var expandedId by remember { mutableStateOf<String?>(null) }
     var expandedBody by remember { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
+
+    val shareLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        scope.launch(Dispatchers.IO) { File(ctx.cacheDir, EXPORT_FILE_NAME).delete() }
+    }
 
     LaunchedEffect(Unit) { entries = withContext(Dispatchers.IO) { store.listEntries() } }
     LaunchedEffect(expandedId) {
@@ -93,7 +101,7 @@ fun CrashLogScreen(onBack: () -> Unit) {
                         onClick = {
                             haptics.tick()
                             scope.launch {
-                                val file = withContext(Dispatchers.IO) { store.exportToFile(File(ctx.cacheDir, "scrollback-crash-log.txt")) }
+                                val file = withContext(Dispatchers.IO) { store.exportToFile(File(ctx.cacheDir, EXPORT_FILE_NAME)) }
                                 val ok = file != null && runCatching {
                                     val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
                                     val send = Intent(Intent.ACTION_SEND).apply {
@@ -102,9 +110,12 @@ fun CrashLogScreen(onBack: () -> Unit) {
                                         putExtra(Intent.EXTRA_SUBJECT, shareSubject)
                                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     }
-                                    ctx.startActivity(Intent.createChooser(send, shareChooserTitle))
+                                    shareLauncher.launch(Intent.createChooser(send, shareChooserTitle))
                                 }.isSuccess
-                                if (!ok) Toast.makeText(ctx, shareFailedText, Toast.LENGTH_SHORT).show()
+                                if (!ok) {
+                                    withContext(Dispatchers.IO) { file?.delete() }
+                                    Toast.makeText(ctx, shareFailedText, Toast.LENGTH_SHORT).show()
+                                }
                             }
                         },
                     )
@@ -170,7 +181,10 @@ fun CrashLogScreen(onBack: () -> Unit) {
             confirmLabel = stringResource(R.string.crash_log_clear_confirm_action),
             onConfirm = {
                 scope.launch {
-                    withContext(Dispatchers.IO) { store.clear() }
+                    withContext(Dispatchers.IO) {
+                        store.clear()
+                        File(ctx.cacheDir, EXPORT_FILE_NAME).delete()
+                    }
                     expandedId = null
                     expandedBody = ""
                     entries = emptyList()

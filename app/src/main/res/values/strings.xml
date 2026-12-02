@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Scrollback</string>
     <string name="crash_log_title">Crash log</string>
-    <string name="crash_log_intro">Stored only on this device. Nothing is sent unless you tap Share log. URLs, tokens, LAN addresses and storage paths are redacted.</string>
+    <string name="crash_log_intro">Stored only on this device. Nothing is sent unless you tap Share log. Exception messages, hosts, IP addresses, URLs, tokens and storage paths are redacted; only exception types and stack traces are kept.</string>
     <string name="crash_log_settings_empty">No crashes recorded · stays on this device</string>
     <string name="crash_log_settings_count_one">1 crash recorded · tap to view or share</string>
     <string name="crash_log_settings_count_many">%1$d crashes recorded · tap to view or share</string>

@@ -7,11 +7,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.io.File
-import java.io.PrintWriter
-import java.io.StringWriter
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.Locale
 
 /** Non-identifying device and app metadata included at the top of each crash entry. */
@@ -21,29 +21,37 @@ data class CrashMeta(val appVersion: String, val androidRelease: String, val sdk
 data class CrashEntry(val id: String, val timestampMillis: Long, val headline: String, val sizeBytes: Long)
 
 /**
- * Redacts user-specific URLs, credentials, LAN addresses and storage paths from crash text
+ * Redacts hosts, IPv4/IPv6 addresses, URLs, credentials and storage paths from crash text
  * while keeping class names, method names and line numbers intact for debugging.
  */
 object CrashLogSanitizer {
     private val urlPattern = Regex("""\b(?:https?|sftp|smb|davs?|ftp)://[^\s)\]"'<>]+""", RegexOption.IGNORE_CASE)
     private val contentUriPattern = Regex("""\bcontent://[^\s)\]"'<>]+""", RegexOption.IGNORE_CASE)
     private val storagePathPattern = Regex("""(?:/storage/emulated/\d+|/sdcard|/mnt/[^\s/]+)/[^\s)\]"',<>]+""")
+    private val unableToResolveHostPattern = Regex("""(Unable to resolve host\s+")([^"]+)(")""", RegexOption.IGNORE_CASE)
+    private val failedToConnectPattern = Regex("""(Failed to connect to\s+)([^\s,;)]+)""", RegexOption.IGNORE_CASE)
     private val bearerPattern = Regex("""\bBearer\s+[A-Za-z0-9._~+/=-]+""", RegexOption.IGNORE_CASE)
     private val secretParamPattern = Regex(
         """\b(password|passwd|pwd|token|secret|api[_-]?key|authorization|cookie)\s*([:=])\s*[^\s&;,\])"']+""",
         RegexOption.IGNORE_CASE,
     )
-    private val privateIpPattern = Regex(
-        """\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b""",
+    private val ipv6Pattern = Regex(
+        """(?i)\[?(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:){1,7}:(?:[0-9a-f]{1,4}:){0,5}(?:[0-9a-f]{1,4}|\d{1,3}(?:\.\d{1,3}){3})?|:(?::[0-9a-f]{1,4}){1,7}|::(?:ffff(?::0{1,4})?:)?(?:\d{1,3}(?:\.\d{1,3}){3})?|::)(?:%[0-9a-z._-]+)?\]?""",
+    )
+    private val ipv4Pattern = Regex(
+        """(?<![0-9.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![0-9.])""",
     )
 
     fun sanitize(text: String): String {
         var out = urlPattern.replace(text, "[redacted-url]")
         out = contentUriPattern.replace(out, "[redacted-uri]")
         out = storagePathPattern.replace(out, "[redacted-path]")
+        out = unableToResolveHostPattern.replace(out) { m -> "${m.groupValues[1]}[redacted-host]${m.groupValues[3]}" }
+        out = failedToConnectPattern.replace(out) { m -> "${m.groupValues[1]}[redacted-host]" }
         out = bearerPattern.replace(out, "Bearer [redacted]")
         out = secretParamPattern.replace(out) { m -> "${m.groupValues[1]}${m.groupValues[2]}[redacted]" }
-        return privateIpPattern.replace(out, "[redacted-ip]")
+        out = ipv6Pattern.replace(out, "[redacted-ip]")
+        return ipv4Pattern.replace(out, "[redacted-ip]")
     }
 }
 
@@ -110,7 +118,6 @@ class CrashLogStore(
     }
 
     internal fun format(meta: CrashMeta, threadName: String, throwable: Throwable, nowMillis: Long): String {
-        val stack = StringWriter().also { sw -> PrintWriter(sw).use { throwable.printStackTrace(it) } }.toString()
         val header = buildString {
             appendLine("Timestamp: ${formatUtc(nowMillis)}")
             appendLine("App: Scrollback ${meta.appVersion.ifBlank { "unknown" }}")
@@ -119,10 +126,56 @@ class CrashLogStore(
             appendLine("Thread: ${CrashLogSanitizer.sanitize(threadName)}")
             appendLine()
         }
+        val stack = formatRedactedStackTrace(throwable)
         val full = header + CrashLogSanitizer.sanitize(stack).trimEnd()
         if (full.length <= maxEntryChars) return full
         val marker = "\n... [truncated]"
         return full.substring(0, (maxEntryChars - marker.length).coerceAtLeast(0)) + marker
+    }
+
+    private fun formatRedactedStackTrace(root: Throwable): String {
+        val sb = StringBuilder()
+        val seen = Collections.newSetFromMap(IdentityHashMap<Throwable, Boolean>())
+
+        fun appendThrowable(t: Throwable, prefix: String, caption: String, enclosingTrace: Array<StackTraceElement>?) {
+            if (!seen.add(t)) {
+                sb.append(prefix).append(caption).append("[CIRCULAR REFERENCE: ").append(t::class.java.name).append("]\n")
+                return
+            }
+            val trace = t.stackTrace
+            val common = if (enclosingTrace != null) countCommonFrames(trace, enclosingTrace) else 0
+            val uniqueCount = trace.size - common
+
+            sb.append(prefix).append(caption).append(t::class.java.name)
+            if (t.message != null) sb.append(": [redacted-message]")
+            sb.append('\n')
+
+            for (i in 0 until uniqueCount) {
+                sb.append(prefix).append("\tat ").append(trace[i]).append('\n')
+            }
+            if (common > 0) {
+                sb.append(prefix).append("\t... ").append(common).append(" more\n")
+            }
+            for (sup in t.suppressed) {
+                appendThrowable(sup, prefix + "\t", "Suppressed: ", trace)
+            }
+            t.cause?.let { cause ->
+                appendThrowable(cause, prefix, "Caused by: ", trace)
+            }
+        }
+
+        appendThrowable(root, "", "", null)
+        return sb.toString()
+    }
+
+    private fun countCommonFrames(trace: Array<StackTraceElement>, enclosing: Array<StackTraceElement>): Int {
+        var m = trace.size - 1
+        var n = enclosing.size - 1
+        while (m >= 0 && n >= 0 && trace[m] == enclosing[n]) {
+            m--
+            n--
+        }
+        return trace.size - 1 - m
     }
 
     private fun crashFiles(): List<File> =
