@@ -66,10 +66,9 @@ fun Modifier.glass(
     elevation: Dp = SbGlass.shadow,
     fill: Color = SbColors.GlassFill,
 ): Modifier {
-    val actualFill = if (hazeState != null) fill else SbColors.GlassOverVideo
     val base = this
         .then(
-            if (elevation > 0.dp && actualFill.alpha >= 0.6f) {
+            if (elevation > 0.dp) {
                 Modifier.shadow(elevation, shape, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
             } else {
                 Modifier
@@ -133,6 +132,7 @@ fun GlassIconButton(
     tint: Color = SbColors.TextPrimary,
     label: String? = null,
     hazeState: HazeState? = null,
+    elevation: Dp = 10.dp,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -140,7 +140,7 @@ fun GlassIconButton(
             Modifier
                 .pressable(interaction)
                 .size(size)
-                .glass(SbRadius.Pill, hazeState, elevation = if (hazeState != null) 10.dp else 0.dp)
+                .glass(SbRadius.Pill, hazeState, elevation = elevation)
                 .clickable(interaction, indication = null, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {

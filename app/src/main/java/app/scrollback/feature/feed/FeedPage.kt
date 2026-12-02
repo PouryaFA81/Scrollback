@@ -184,7 +184,7 @@ internal fun FeedPage(
             exit = scaleOut() + fadeOut(),
             modifier = Modifier.align(Alignment.Center),
         ) {
-            Box(Modifier.size(72.dp).glass(SbRadius.Pill), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(72.dp).glass(SbRadius.Pill, elevation = 0.dp), contentAlignment = Alignment.Center) {
                 Icon(if (pausedFlash) Icons.Filled.PlayArrow else Icons.Filled.Pause, "Paused", tint = SbColors.TextPrimary, modifier = Modifier.size(36.dp))
             }
         }
@@ -203,23 +203,43 @@ internal fun FeedPage(
                 onClick = { like(!item.liked) },
                 tint = if (item.liked) SbColors.Like else SbColors.TextPrimary,
                 label = "Like",
+                elevation = 0.dp,
             )
             GlassIconButton(
                 if (membership.isNotEmpty()) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
                 "Save to playlist",
                 onClick = { haptics.tick(); onSheet(FeedSheet.Playlists(item.id)) },
                 label = "Save",
+                elevation = 0.dp,
             )
-            GlassIconButton(Icons.Outlined.EditNote, "Notes and tags", { haptics.tick(); onSheet(FeedSheet.Notes(item.id)) }, label = "Notes")
-            GlassIconButton(Icons.Outlined.Share, "Share", {
-                haptics.tick()
-                scope.launch {
-                    val uri = repo.shareUri(item)
-                    if (uri != null) shareMedia(context, uri, item.mime, item.name)
-                    else android.widget.Toast.makeText(context, "Download it first (Info → Download) to share the file", android.widget.Toast.LENGTH_SHORT).show()
-                }
-            }, label = "Share")
-            GlassIconButton(Icons.Outlined.Info, "Info", { haptics.tick(); onSheet(FeedSheet.Info(item.id)) }, label = "Info")
+            GlassIconButton(
+                Icons.Outlined.EditNote,
+                "Notes and tags",
+                { haptics.tick(); onSheet(FeedSheet.Notes(item.id)) },
+                label = "Notes",
+                elevation = 0.dp,
+            )
+            GlassIconButton(
+                Icons.Outlined.Share,
+                "Share",
+                {
+                    haptics.tick()
+                    scope.launch {
+                        val uri = repo.shareUri(item)
+                        if (uri != null) shareMedia(context, uri, item.mime, item.name)
+                        else android.widget.Toast.makeText(context, "Download it first (Info → Download) to share the file", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                },
+                label = "Share",
+                elevation = 0.dp,
+            )
+            GlassIconButton(
+                Icons.Outlined.Info,
+                "Info",
+                { haptics.tick(); onSheet(FeedSheet.Info(item.id)) },
+                label = "Info",
+                elevation = 0.dp,
+            )
         }
 
         // Caption block
