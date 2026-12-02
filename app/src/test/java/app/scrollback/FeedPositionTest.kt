@@ -83,6 +83,17 @@ class FeedPositionTest {
         assertEquals(0, FeedPos.startIndex(reshuffled, -1L, saved = latestSaved, seed = newSeed))
     }
 
+    @Test fun pushedHistoryRestoresSwipedItemEvenIfListReorders() {
+        val originalHistory = listOf(30L, 20L, 60L, 10L)
+        val tappedId = 20L
+        val swipedId = 60L
+        assertEquals(1, FeedPos.startIndex(originalHistory, tappedId, saved = null, seed = 0L))
+
+        val saved = FeedPos.decode(FeedPos(0L, swipedId, 2).encode())!!
+        val reloadedHistory = listOf(60L, 30L, 20L, 10L)
+        assertEquals(0, FeedPos.startIndex(reloadedHistory, tappedId, saved = saved, seed = 0L))
+    }
+
     @Test fun positionKeysPerTab() {
         assertEquals("random", FeedSpec.Random(1).positionKey)
         assertEquals(FeedSpec.Random(1).positionKey, FeedSpec.Random(2).positionKey)

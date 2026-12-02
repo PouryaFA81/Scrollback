@@ -82,6 +82,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+private const val PUSHED_POS_KEY = "feed_pushed_pos"
 
 /**
  * TikTok-style vertical feed used everywhere (tabs, playlists, liked, history, search, pictures).
@@ -92,6 +93,7 @@ fun FeedScreen(
     spec: FeedSpec,
     startId: Long,
     isTab: Boolean,
+    savedStateHandle: androidx.lifecycle.SavedStateHandle? = null,
     onBack: (() -> Unit)? = null,
     onOpenFolders: () -> Unit = {},
     header: @Composable RowScope.() -> Unit = {},
@@ -130,7 +132,9 @@ fun FeedScreen(
     val pushedKey = if (isPushed) spec.pushKey(startId) else null
     val seed = (spec as? FeedSpec.Random)?.seed ?: 0L
     var savedPos by remember(posKey) { mutableStateOf(posKey?.let { container.feedState.cached(it) }) }
-    var pushedPosStr by androidx.compose.runtime.saveable.rememberSaveable(pushedKey) { mutableStateOf<String?>(null) }
+    var pushedPosStr by androidx.compose.runtime.saveable.rememberSaveable(pushedKey) {
+        mutableStateOf(savedStateHandle?.get<String>(PUSHED_POS_KEY))
+    }
     var posLoaded by remember(posKey) { mutableStateOf(posKey == null || savedPos != null) }
     LaunchedEffect(posKey) {
         if (posKey != null) {
@@ -149,7 +153,7 @@ fun FeedScreen(
                     items, byId,
                     initialPage = {
                         val latest = if (isPushed) {
-                            app.scrollback.core.FeedPos.decode(pushedPosStr)
+                            app.scrollback.core.FeedPos.decode(savedStateHandle?.get<String>(PUSHED_POS_KEY) ?: pushedPosStr)
                         } else {
                             posKey?.let { container.feedState.cached(it) } ?: savedPos
                         }
@@ -158,7 +162,9 @@ fun FeedScreen(
                     onSettled = { id, index ->
                         val pos = app.scrollback.core.FeedPos(seed, id, index)
                         if (isPushed) {
-                            pushedPosStr = pos.encode()
+                            val encoded = pos.encode()
+                            pushedPosStr = encoded
+                            savedStateHandle?.set(PUSHED_POS_KEY, encoded)
                         } else {
                             savedPos = pos
                             if (posKey != null) container.appScope.launch {
