@@ -373,7 +373,11 @@ private fun FeedPager(
         if (item.isVideo) {
             currentId = item.id
             val req = repo.playback(item)
-            player.setMediaItem(MediaItem.fromUri(req.uri))
+            // The shared player still holds the previous video's last frame; drop it before the new
+            // page's surface attaches, and tag the new item so only its own first frame counts.
+            player.stop()
+            player.clearMediaItems()
+            player.setMediaItem(MediaItem.Builder().setUri(req.uri).setMediaId(item.id.toString()).build())
             player.prepare()
             player.playWhenReady = true
             repo.markWatched(item.id)
@@ -387,6 +391,14 @@ private fun FeedPager(
     // v0.13: files Media3 can't decode (MPEG-2, VC-1, DTS, AVI/WMV…) open in the full player instead.
     val fellBack = remember { mutableSetOf<Long>() }
     DisposableEffect(player) {
+        // A frame only counts once the new item is prepared (READY) *and* a first frame was reported,
+        // so a stale re-report of the previous video's frame cannot reveal the surface.
+        var firstFrameSeen = false
+        fun markReady() {
+            if (firstFrameSeen && player.playbackState == Player.STATE_READY) {
+                renderedItemId = app.scrollback.core.FirstFrame.readyId(player.currentMediaItem?.mediaId, currentId)
+            }
+        }
         val listener = object : Player.Listener {
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 val id = currentId ?: return
@@ -395,9 +407,16 @@ private fun FeedPager(
                 android.widget.Toast.makeText(context, "Opening in the full player…", android.widget.Toast.LENGTH_SHORT).show()
                 container.appScope.launch { app.scrollback.fullplayer.FullPlayer.playMedia(context, container, item) }
             }
-            override fun onRenderedFirstFrame() { renderedItemId = currentId }
+            override fun onRenderedFirstFrame() {
+                // Only a frame of the item that is current counts (#13: when a page attaches its surface,
+                // the shared player re-reports the previous video's last frame as "first frame").
+                firstFrameSeen = true
+                markReady()
+            }
             override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
             override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_IDLE) firstFrameSeen = false
+                if (playbackState == Player.STATE_READY) markReady()
                 if (playbackState == Player.STATE_ENDED && player.repeatMode == Player.REPEAT_MODE_OFF) {
                     endedId = currentId
                 }
