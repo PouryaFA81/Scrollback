@@ -17,6 +17,8 @@ Ready-to-paste release notes for each version are in [docs/releases](docs/releas
 
 ### Fixed
 
+- **Feed:** kept your current video in both the Feed tab and pushed feeds (History, Liked,
+  Search, playlists, Pictures) when returning from the background or screen lock.
 - **Feed:** removed shadowy rings under the right-hand rail buttons over light videos, and stopped
   the black rectangle flash when swiping quickly between clips.
 

@@ -144,7 +144,7 @@ Settings (folders, servers/accounts, playback, privacy, music) open from the gea
 - Source folders are Storage Access Framework trees (persistable tree URIs), scanned recursively.
   With All-files access, folders added from the file manager use `java.io.File` (`RawMediaSource`).
 - The index lives in Room (name, path, size, dates, duration, resolution, mime, hashes, likes,
-  notes, tags, hidden flag, watch history and resume position).
+  notes, tags, hidden flag and watch history).
 - All sources are rescanned at app start and from Settings → Rescan now.
 - **PIN lock:** PBKDF2 (`PBKDF2WithHmacSHA256`) hash stored in DataStore; the PIN itself is never
   stored. The app re-locks after 30 s in the background (`MainActivity`). `FLAG_SECURE` is applied
@@ -185,7 +185,7 @@ Settings (folders, servers/accounts, playback, privacy, music) open from the gea
   endpoint through Coil's OkHttp fetcher.
 - **Download** saves a copy to `Download/Scrollback` via MediaStore (no storage permission needed);
   downloaded items then play and share offline.
-- **Library sync:** likes, hidden flags, notes, tags, watch history/resume and playlists are kept
+- **Library sync:** likes, hidden flags, notes, tags, watch history and playlists are kept
   in `/Scrollback/scrollback-sync.json`, merged **last-write-wins per record** by timestamp
   (`SyncMerge` in `sync/SyncModel.kt`, unit-tested; ties go to the remote copy). Items are
   matched across devices by Nextcloud path, or by file name + size for local files. Sync runs at

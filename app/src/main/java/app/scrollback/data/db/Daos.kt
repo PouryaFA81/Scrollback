@@ -121,9 +121,6 @@ interface MediaDao {
     @Query("UPDATE media SET note = :note, metaUpdatedAt = :now WHERE id = :id")
     suspend fun setNote(id: Long, note: String, now: Long = System.currentTimeMillis())
 
-    @Query("UPDATE media SET lastPositionMs = :positionMs, metaUpdatedAt = :now WHERE id = :id")
-    suspend fun savePosition(id: Long, positionMs: Long, now: Long = System.currentTimeMillis())
-
     @Query("UPDATE media SET lastWatchedAt = :at, watchCount = watchCount + 1, metaUpdatedAt = :at WHERE id = :id")
     suspend fun markWatched(id: Long, at: Long)
 

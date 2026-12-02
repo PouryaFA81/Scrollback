@@ -55,12 +55,54 @@ class FeedPositionTest {
 
     @Test fun startIndexRules() {
         val l = listOf(10L, 20L, 30L)
-        assertEquals(2, FeedPos.startIndex(l, 30L, FeedPos(0, 10L, 0)))       // explicit start wins
+        assertEquals(2, FeedPos.startIndex(l, 30L, null))                     // initial open uses startId
+        assertEquals(0, FeedPos.startIndex(l, 30L, FeedPos(0, 10L, 0)))       // later saved place wins over startId
         assertEquals(1, FeedPos.startIndex(l, -1, FeedPos(0, 20L, 0)))        // saved item
         assertEquals(0, FeedPos.startIndex(l, -1, FeedPos(5, 20L, 1), seed = 6)) // other shuffle -> top
         assertEquals(2, FeedPos.startIndex(l, -1, FeedPos(0, 99L, 9)))        // gone -> clamp
         assertEquals(0, FeedPos.startIndex(emptyList(), -1, FeedPos(0, 1L, 3)))
         assertEquals(0, FeedPos.startIndex(l, -1, null))
+    }
+
+    @Test fun remountUsesLatestSavedPositionOverStartId() {
+        val seed = 42L
+        val order = FeedOrder.shuffle(ids, seed)
+        val firstTapped = order[2]
+        val swipedTo = order[15]
+
+        // Initial open lands on startId.
+        assertEquals(2, FeedPos.startIndex(order, firstTapped, saved = null, seed = seed))
+
+        // After settling on swipedTo, a remount with the same route startId opens at swipedTo.
+        val latestSaved = FeedPos(seed, swipedTo, 15)
+        assertEquals(15, FeedPos.startIndex(order, firstTapped, saved = latestSaved, seed = seed))
+
+        // If Random was reshuffled (different seed), start at the top of the new order.
+        val newSeed = 43L
+        val reshuffled = FeedOrder.shuffle(ids, newSeed)
+        assertEquals(0, FeedPos.startIndex(reshuffled, -1L, saved = latestSaved, seed = newSeed))
+    }
+
+    @Test fun pushedHistoryRestoresSwipedItemEvenIfListReorders() {
+        val originalHistory = listOf(30L, 20L, 60L, 10L)
+        val tappedId = 20L
+        val swipedId = 60L
+        assertEquals(1, FeedPos.startIndex(originalHistory, tappedId, saved = null, seed = 0L))
+
+        val saved = FeedPos.decode(FeedPos(0L, swipedId, 2).encode())!!
+        val reloadedHistory = listOf(60L, 30L, 20L, 10L)
+        assertEquals(0, FeedPos.startIndex(reloadedHistory, tappedId, saved = saved, seed = 0L))
+    }
+
+    @Test fun pushedHistoryAfterProcessDeathUsesSavedIdNotStaleIndex() {
+        // A54 case: History was [1,5,6,2,4]; tapped 6, swiped to 2 (index 3). Watching 2 moves it
+        // to the top, so after process death the reloaded list is [2,6,1,5,4]. The stale index 3
+        // now holds 5; the pager must open on 2, found by id.
+        val saved = FeedPos(0L, 2L, 3)
+        val reloaded = listOf(2L, 6L, 1L, 5L, 4L)
+        assertEquals(0, FeedPos.startIndex(reloaded, startId = 6L, saved = saved))
+        // Saved item gone from the list: fall back to the clamped index, not the tapped startId.
+        assertEquals(3, FeedPos.startIndex(listOf(6L, 1L, 5L, 4L), startId = 6L, saved = saved))
     }
 
     @Test fun positionKeysPerTab() {

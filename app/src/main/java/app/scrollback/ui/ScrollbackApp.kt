@@ -194,6 +194,7 @@ private fun AppNav() {
                 spec = spec,
                 startId = args?.getLong("start") ?: -1L,
                 isTab = false,
+                savedStateHandle = entry.savedStateHandle,
                 onBack = { nav.popBackStack() },
                 onOpenFolders = { nav.navigate("folders") },
             )
