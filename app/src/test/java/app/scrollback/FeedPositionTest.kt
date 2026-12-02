@@ -94,6 +94,17 @@ class FeedPositionTest {
         assertEquals(0, FeedPos.startIndex(reloadedHistory, tappedId, saved = saved, seed = 0L))
     }
 
+    @Test fun pushedHistoryAfterProcessDeathUsesSavedIdNotStaleIndex() {
+        // A54 case: History was [1,5,6,2,4]; tapped 6, swiped to 2 (index 3). Watching 2 moves it
+        // to the top, so after process death the reloaded list is [2,6,1,5,4]. The stale index 3
+        // now holds 5; the pager must open on 2, found by id.
+        val saved = FeedPos(0L, 2L, 3)
+        val reloaded = listOf(2L, 6L, 1L, 5L, 4L)
+        assertEquals(0, FeedPos.startIndex(reloaded, startId = 6L, saved = saved))
+        // Saved item gone from the list: fall back to the clamped index, not the tapped startId.
+        assertEquals(3, FeedPos.startIndex(listOf(6L, 1L, 5L, 4L), startId = 6L, saved = saved))
+    }
+
     @Test fun positionKeysPerTab() {
         assertEquals("random", FeedSpec.Random(1).positionKey)
         assertEquals(FeedSpec.Random(1).positionKey, FeedSpec.Random(2).positionKey)

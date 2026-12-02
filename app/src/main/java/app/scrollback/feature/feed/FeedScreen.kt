@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.VerticalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Autorenew
@@ -328,7 +327,11 @@ private fun FeedPager(
     val repo = container.library
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(initialPage = remember { initialPage() }) { items.size }
+    // Not rememberPagerState: its saver restores the old page *index* after process death, and a
+    // reloaded list (History reorders on every watch) puts a different item there. initialPage()
+    // already resolves the saved item by id, so the pager state is kept in memory only.
+    val latestItems by androidx.compose.runtime.rememberUpdatedState(items)
+    val pagerState = remember { androidx.compose.foundation.pager.PagerState(currentPage = initialPage()) { latestItems.size } }
     val player = remember { container.playback.newPlayer() }
     val haptics = rememberHaptics()
     var isPlaying by remember { mutableStateOf(false) }
