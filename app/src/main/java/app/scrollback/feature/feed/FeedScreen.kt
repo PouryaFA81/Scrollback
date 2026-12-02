@@ -111,7 +111,7 @@ fun FeedScreen(
 
     // Order is snapshotted on first load so likes, history updates or rescans never make the feed jump.
     var order by remember(spec, showHidden) { mutableStateOf<List<Long>?>(null) }
-    LaunchedEffect(list) {
+    LaunchedEffect(list, spec, showHidden) {
         val l = list ?: return@LaunchedEffect
         val ids = l.map { it.id }
         val latest = if (spec is FeedSpec.Random) FeedOrder.shuffle(ids, spec.seed) else ids
@@ -123,30 +123,20 @@ fun FeedScreen(
     val bottomReserve = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
         if (isTab) FloatingNavReserve else 24.dp
 
-    // Remember the current item on disk for both the Feed tab and pushed feeds so returning from
-    // the background, screen lock or tab switches stays on the current item instead of startId.
+    // Remember the current item on disk for the Feed tab, and via rememberSaveable for pushed
+    // feeds, so returning from the background, screen lock or process death keeps the current item.
     val isPushed = !isTab || startId >= 0
-    val posKey = if (!isPushed) spec.positionKey else spec.pushKey(startId)
+    val posKey = if (!isPushed) spec.positionKey else null
+    val pushedKey = if (isPushed) spec.pushKey(startId) else null
     val seed = (spec as? FeedSpec.Random)?.seed ?: 0L
     var savedPos by remember(posKey) { mutableStateOf(posKey?.let { container.feedState.cached(it) }) }
+    var pushedPosStr by androidx.compose.runtime.saveable.rememberSaveable(pushedKey) { mutableStateOf<String?>(null) }
     var posLoaded by remember(posKey) { mutableStateOf(posKey == null || savedPos != null) }
     LaunchedEffect(posKey) {
         if (posKey != null) {
             savedPos = container.feedState.position(posKey)
             posLoaded = true
         }
-    }
-
-    val handleBack: (() -> Unit)? = onBack?.let { back ->
-        {
-            if (isPushed && posKey != null) {
-                container.appScope.launch { container.feedState.clearPosition(posKey) }
-            }
-            back()
-        }
-    }
-    if (handleBack != null) {
-        androidx.activity.compose.BackHandler(onBack = handleBack)
     }
 
     var hasMountedPager by remember(spec, showHidden) { mutableStateOf(false) }
@@ -158,14 +148,22 @@ fun FeedScreen(
                 FeedPager(
                     items, byId,
                     initialPage = {
-                        val latest = posKey?.let { container.feedState.cached(it) } ?: savedPos
+                        val latest = if (isPushed) {
+                            app.scrollback.core.FeedPos.decode(pushedPosStr)
+                        } else {
+                            posKey?.let { container.feedState.cached(it) } ?: savedPos
+                        }
                         app.scrollback.core.FeedPos.startIndex(items.map { it.id }, startId, latest, seed)
                     },
                     onSettled = { id, index ->
                         val pos = app.scrollback.core.FeedPos(seed, id, index)
-                        savedPos = pos
-                        if (posKey != null) container.appScope.launch {
-                            container.feedState.savePosition(posKey, pos)
+                        if (isPushed) {
+                            pushedPosStr = pos.encode()
+                        } else {
+                            savedPos = pos
+                            if (posKey != null) container.appScope.launch {
+                                container.feedState.savePosition(posKey, pos)
+                            }
                         }
                     },
                     settings = settings,
@@ -188,7 +186,7 @@ fun FeedScreen(
             )
         }
         Column {
-            FeedTopBar(if (showTitle) spec.title else "", handleBack, settings, header)
+            FeedTopBar(if (showTitle) spec.title else "", onBack, settings, header)
             subHeader?.let { Box(Modifier.padding(horizontal = SbSpace.m)) { it() } }
         }
     }
