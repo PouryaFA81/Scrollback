@@ -27,7 +27,11 @@ data class Session(
 )
 
 /** Manual dependency container (kept simple on purpose; no DI framework). */
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    val crashLog: app.scrollback.core.crash.CrashLogStore =
+        app.scrollback.core.crash.CrashLogStore(java.io.File(context.filesDir, "crash_logs")),
+) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val db = AppDatabase.build(context)
     val settings = SettingsStore(context)

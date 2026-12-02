@@ -1,3 +1,23 @@
 <resources>
     <string name="app_name">Scrollback</string>
+    <string name="crash_log_title">Crash log</string>
+    <string name="crash_log_intro">Stored only on this device. Nothing is sent unless you tap Share log. Exception messages, hosts, IP addresses, URLs, tokens and storage paths are redacted; only exception types and stack traces are kept.</string>
+    <string name="crash_log_settings_empty">No crashes recorded · stays on this device</string>
+    <string name="crash_log_settings_count_one">1 crash recorded · tap to view or share</string>
+    <string name="crash_log_settings_count_many">%1$d crashes recorded · tap to view or share</string>
+    <string name="crash_log_actions_section">Actions</string>
+    <string name="crash_log_share_button">Share log</string>
+    <string name="crash_log_share_subtitle">Open the system share sheet with the sanitized crash log</string>
+    <string name="crash_log_share_empty_subtitle">Nothing to share yet</string>
+    <string name="crash_log_share_chooser">Share crash log</string>
+    <string name="crash_log_share_subject">Scrollback crash log</string>
+    <string name="crash_log_share_failed">Could not share the crash log</string>
+    <string name="crash_log_clear_button">Clear crash log</string>
+    <string name="crash_log_clear_subtitle">Delete all saved crash entries from this device</string>
+    <string name="crash_log_clear_confirm_title">Clear crash log?</string>
+    <string name="crash_log_clear_confirm_body">All saved crash entries will be removed from this device.</string>
+    <string name="crash_log_clear_confirm_action">Clear</string>
+    <string name="crash_log_entries_section">Recorded crashes</string>
+    <string name="crash_log_empty_title">No crashes recorded</string>
+    <string name="crash_log_empty_subtitle">If Scrollback closes unexpectedly, the sanitized stack trace will appear here.</string>
 </resources>

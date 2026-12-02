@@ -152,7 +152,7 @@ Ideas from TikTok, Aves and NewPipe:
 3. **Baseline profiles + R8** tuning for startup. Keep the release APK under about 20 MB.
 4. **Localisation.** Persian first (RTL already supported), and Persian calendar dates (Aves added this).
 5. **Backup and restore** of settings, playlists, accounts (no secrets) and likes as a JSON export.
-6. **Crash-free metrics without telemetry**: a local crash log with a "share log" button.
+6. ~~**Crash-free metrics without telemetry**: a local crash log with a "share log" button.~~ Done in 0.16 (Settings → About → Crash log; stays on device, redacted, shares only via the system share sheet).
 
 ## Principles
 
