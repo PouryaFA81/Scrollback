@@ -51,4 +51,9 @@ class FeedStateStore(private val context: Context) {
         if (cache.put(key, pos) == pos) return
         context.feedStore.edit { it[K.pos(key)] = pos.encode() }
     }
+
+    suspend fun clearPosition(key: String) {
+        cache.remove(key)
+        context.feedStore.edit { it.remove(K.pos(key)) }
+    }
 }

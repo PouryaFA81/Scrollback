@@ -47,16 +47,18 @@ data class FeedPos(val seed: Long, val id: Long, val index: Int) {
         }
 
         /**
-         * The page to open: an explicit [startId] wins (opening a video from a list), then the saved
-         * item, then — if that item is gone — the nearest index, so you land where you were.
-         * A saved position from another shuffle ([seed] mismatch) is ignored.
+         * The page to open: a saved position with matching [seed] wins (so returning from the
+         * background keeps the item you swiped to instead of snapping back to [startId]).
+         * Otherwise [startId] is used as a one-time landing, or 0 if neither applies.
          */
         fun startIndex(ids: List<Long>, startId: Long, saved: FeedPos?, seed: Long = 0L): Int {
             if (ids.isEmpty()) return 0
+            if (saved != null && saved.seed == seed) {
+                ids.indexOf(saved.id).takeIf { it >= 0 }?.let { return it }
+                return saved.index.coerceIn(0, ids.size - 1)
+            }
             if (startId >= 0) ids.indexOf(startId).takeIf { it >= 0 }?.let { return it }
-            if (saved == null || saved.seed != seed) return 0
-            ids.indexOf(saved.id).takeIf { it >= 0 }?.let { return it }
-            return saved.index.coerceIn(0, ids.size - 1)
+            return 0
         }
     }
 }

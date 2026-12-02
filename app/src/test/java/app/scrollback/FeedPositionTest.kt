@@ -55,12 +55,32 @@ class FeedPositionTest {
 
     @Test fun startIndexRules() {
         val l = listOf(10L, 20L, 30L)
-        assertEquals(2, FeedPos.startIndex(l, 30L, FeedPos(0, 10L, 0)))       // explicit start wins
+        assertEquals(2, FeedPos.startIndex(l, 30L, null))                     // initial open uses startId
+        assertEquals(0, FeedPos.startIndex(l, 30L, FeedPos(0, 10L, 0)))       // later saved place wins over startId
         assertEquals(1, FeedPos.startIndex(l, -1, FeedPos(0, 20L, 0)))        // saved item
         assertEquals(0, FeedPos.startIndex(l, -1, FeedPos(5, 20L, 1), seed = 6)) // other shuffle -> top
         assertEquals(2, FeedPos.startIndex(l, -1, FeedPos(0, 99L, 9)))        // gone -> clamp
         assertEquals(0, FeedPos.startIndex(emptyList(), -1, FeedPos(0, 1L, 3)))
         assertEquals(0, FeedPos.startIndex(l, -1, null))
+    }
+
+    @Test fun remountUsesLatestSavedPositionOverStartId() {
+        val seed = 42L
+        val order = FeedOrder.shuffle(ids, seed)
+        val firstTapped = order[2]
+        val swipedTo = order[15]
+
+        // Initial open lands on startId.
+        assertEquals(2, FeedPos.startIndex(order, firstTapped, saved = null, seed = seed))
+
+        // After settling on swipedTo, a remount with the same route startId opens at swipedTo.
+        val latestSaved = FeedPos(seed, swipedTo, 15)
+        assertEquals(15, FeedPos.startIndex(order, firstTapped, saved = latestSaved, seed = seed))
+
+        // If Random was reshuffled (different seed), start at the top of the new order.
+        val newSeed = 43L
+        val reshuffled = FeedOrder.shuffle(ids, newSeed)
+        assertEquals(0, FeedPos.startIndex(reshuffled, -1L, saved = latestSaved, seed = newSeed))
     }
 
     @Test fun positionKeysPerTab() {

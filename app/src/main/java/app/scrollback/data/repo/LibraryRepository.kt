@@ -365,8 +365,6 @@ class LibraryRepository(
 
     suspend fun setHidden(id: Long, hidden: Boolean) = mediaDao.setHidden(id, hidden)
 
-    suspend fun savePosition(id: Long, positionMs: Long) = mediaDao.savePosition(id, positionMs)
-
     suspend fun markWatched(id: Long) = mediaDao.markWatched(id, System.currentTimeMillis())
 
     suspend fun clearHistory() = mediaDao.clearHistory()

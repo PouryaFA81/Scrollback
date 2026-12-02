@@ -46,6 +46,21 @@ sealed interface FeedSpec {
         else -> null
     }
 
+    /** Key for pushed feeds (History, Liked, Search, playlists, Pictures) so backgrounding keeps place. */
+    fun pushKey(startId: Long): String {
+        val base = when (this) {
+            is Random -> "random_$seed"
+            is Saved -> "saved_${if (newestFirst) "new" else "old"}_$folder"
+            is Pictures -> "pictures_${if (newestFirst) "new" else "old"}"
+            Liked -> "liked"
+            History -> "history"
+            Hidden -> "hidden"
+            is Playlist -> "playlist_$id"
+            is Search -> "search_${tagIds.sorted().joinToString(",")}_$query"
+        }
+        return "pushed:${base}_$startId"
+    }
+
     /** Encodes this spec as a navigation route argument. */
     fun toRoute(startId: Long): String {
         val (kind, arg) = when (this) {

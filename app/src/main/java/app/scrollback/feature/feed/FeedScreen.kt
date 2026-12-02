@@ -123,20 +123,59 @@ fun FeedScreen(
     val bottomReserve = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
         if (isTab) FloatingNavReserve else 24.dp
 
-    // v0.15: the Feed tab remembers its place on disk (per Random / Saved order + folder), so
-    // switching tabs, locking the phone or Android closing the app never sends it back to the top.
-    val posKey = if (isTab && startId < 0) spec.positionKey else null
+    // Remember the current item on disk for both the Feed tab and pushed feeds so returning from
+    // the background, screen lock or tab switches stays on the current item instead of startId.
+    val isPushed = !isTab || startId >= 0
+    val posKey = if (!isPushed) spec.positionKey else spec.pushKey(startId)
     val seed = (spec as? FeedSpec.Random)?.seed ?: 0L
     var savedPos by remember(posKey) { mutableStateOf(posKey?.let { container.feedState.cached(it) }) }
     var posLoaded by remember(posKey) { mutableStateOf(posKey == null || savedPos != null) }
     LaunchedEffect(posKey) {
-        if (!posLoaded && posKey != null) { savedPos = container.feedState.position(posKey); posLoaded = true }
+        if (posKey != null) {
+            savedPos = container.feedState.position(posKey)
+            posLoaded = true
+        }
     }
 
+    val handleBack: (() -> Unit)? = onBack?.let { back ->
+        {
+            if (isPushed && posKey != null) {
+                container.appScope.launch { container.feedState.clearPosition(posKey) }
+            }
+            back()
+        }
+    }
+    if (handleBack != null) {
+        androidx.activity.compose.BackHandler(onBack = handleBack)
+    }
+
+    var hasMountedPager by remember(spec, showHidden) { mutableStateOf(false) }
+    if (order != null && posLoaded && items.isNotEmpty()) hasMountedPager = true
+
     Box(Modifier.fillMaxSize().background(SbColors.Background)) {
-        when {
-            order == null || !posLoaded -> Unit
-            items.isEmpty() -> EmptyState(
+        if (hasMountedPager) {
+            key(spec, showHidden) {
+                FeedPager(
+                    items, byId,
+                    initialPage = {
+                        val latest = posKey?.let { container.feedState.cached(it) } ?: savedPos
+                        app.scrollback.core.FeedPos.startIndex(items.map { it.id }, startId, latest, seed)
+                    },
+                    onSettled = { id, index ->
+                        val pos = app.scrollback.core.FeedPos(seed, id, index)
+                        savedPos = pos
+                        if (posKey != null) container.appScope.launch {
+                            container.feedState.savePosition(posKey, pos)
+                        }
+                    },
+                    settings = settings,
+                    bottomReserve = bottomReserve,
+                    topReserve = if (subHeader != null) 112.dp else 64.dp,
+                )
+            }
+        }
+        if (order != null && posLoaded && items.isEmpty()) {
+            EmptyState(
                 icon = if (spec is FeedSpec.Pictures) Icons.Outlined.FolderOpen else Icons.Outlined.VideoLibrary,
                 title = "Nothing here yet",
                 body = if (spec is FeedSpec.Random || spec is FeedSpec.Saved)
@@ -147,23 +186,9 @@ fun FeedScreen(
                     { GlassPill("Add folders", selected = true, onClick = onOpenFolders, icon = Icons.Outlined.FolderOpen) }
                 } else null,
             )
-            else -> key(spec, showHidden) {
-                FeedPager(
-                    items, byId,
-                    initialPage = { app.scrollback.core.FeedPos.startIndex(items.map { it.id }, startId, savedPos, seed) },
-                    onSettled = { id, index ->
-                        if (posKey != null) container.appScope.launch {
-                            container.feedState.savePosition(posKey, app.scrollback.core.FeedPos(seed, id, index))
-                        }
-                    },
-                    settings = settings,
-                    bottomReserve = bottomReserve,
-                    topReserve = if (subHeader != null) 112.dp else 64.dp,
-                )
-            }
         }
         Column {
-            FeedTopBar(if (showTitle) spec.title else "", onBack, settings, header)
+            FeedTopBar(if (showTitle) spec.title else "", handleBack, settings, header)
             subHeader?.let { Box(Modifier.padding(horizontal = SbSpace.m)) { it() } }
         }
     }
