@@ -9,6 +9,12 @@ Ready-to-paste release notes for each version are in [docs/releases](docs/releas
 
 ## [Unreleased]
 
+### Changed
+
+- **Watch history:** **Library → History** keeps what you watched and when, without saving or
+  resuming playback positions. Videos in the feed and library items in Scrollback Player now start
+  from the beginning, and any previously stored positions are cleared on upgrade.
+
 ### Fixed
 
 - **Feed:** removed shadowy rings under the right-hand rail buttons over light videos, and stopped

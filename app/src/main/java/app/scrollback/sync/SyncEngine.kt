@@ -95,7 +95,7 @@ class SyncEngine(
             if (m.metaUpdatedAt <= 0) continue
             val state = ItemState(
                 liked = m.liked, likedAt = m.likedAt, hidden = m.hidden, note = m.note,
-                tags = tagNames[m.id].orEmpty().sorted(), lastPositionMs = m.lastPositionMs,
+                tags = tagNames[m.id].orEmpty().sorted(), lastPositionMs = 0L,
                 lastWatchedAt = m.lastWatchedAt, watchCount = m.watchCount, updatedAt = m.metaUpdatedAt,
             )
             val prev = items[key]
@@ -131,7 +131,7 @@ class SyncEngine(
                     tags.clearRefs(id)
                     val tagIds = s.tags.map { name -> tags.byName(name)?.id ?: tags.insert(TagEntity(name = name)).let { if (it > 0) it else tags.byName(name)!!.id } }
                     tags.insertRefs(tagIds.map { MediaTagRef(id, it) })
-                    media.applyRemote(id, s.liked, s.likedAt, s.hidden, s.note, s.lastPositionMs, s.lastWatchedAt, s.watchCount, s.updatedAt)
+                    media.applyRemote(id, s.liked, s.likedAt, s.hidden, s.note, 0L, s.lastWatchedAt, s.watchCount, s.updatedAt)
                 }
             }
             tags.deleteOrphans()

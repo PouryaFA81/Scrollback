@@ -19,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PlaylistEntry::class,
         SyncTombstone::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -31,7 +31,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "scrollback.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
 
         /** v0.3: remote sources (accounts, previews, offline copies), sync clocks, music tags. */
@@ -45,6 +45,13 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE media ADD COLUMN discNo INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /** Clear stored playback positions while keeping watch history (lastWatchedAt, watchCount). */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE media SET lastPositionMs = 0 WHERE lastPositionMs != 0")
             }
         }
 

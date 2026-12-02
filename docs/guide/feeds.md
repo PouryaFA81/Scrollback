@@ -23,7 +23,7 @@ saved order, newest or oldest first. Scrollback remembers your choice.
 
 ### The feed keeps your place
 
-Random and Saved each remember where you were: the video you were on and how far into it you got.
+Random and Saved each remember where you were: which video you were on.
 Switching between Random and Saved, opening another tab, locking your phone, or Android closing
 Scrollback in the background doesn't send you back to the top. Random also keeps its shuffled order
 until you tap **shuffle**. Saved remembers a place for each folder and for newest or oldest first.
@@ -94,11 +94,11 @@ also:
 If the feed can't play a video's format, Scrollback opens it in
 [Scrollback Player](scrollback-player.md) automatically.
 
-## Resume where you left off
+## Watch history
 
-Scrollback remembers how far you got in each video. When you come back to it, playback continues
-from that point. The Feed tab also remembers which video you were on; see
-[The feed keeps your place](#the-feed-keeps-your-place). Every video you watch is listed under **Library → History**.
+Every video you watch is listed under **Library → History**, and videos always start from the
+beginning when you open them again. The Feed tab remembers which video you were on; see
+[The feed keeps your place](#the-feed-keeps-your-place).
 
 ## Pictures
 
