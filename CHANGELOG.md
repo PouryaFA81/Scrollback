@@ -9,6 +9,11 @@ Ready-to-paste release notes for each version are in [docs/releases](docs/releas
 
 ## [Unreleased]
 
+### Fixed
+
+- **Feed:** removed shadowy rings under the right-hand rail buttons over light videos, and stopped
+  the black rectangle flash when swiping quickly between clips.
+
 ### Added
 
 - **Local crash log.** Uncaught crashes are saved on your device under **Settings → About → Crash
