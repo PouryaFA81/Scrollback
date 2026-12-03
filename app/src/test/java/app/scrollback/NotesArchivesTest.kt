@@ -18,6 +18,7 @@ import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -150,5 +151,14 @@ class NotesArchivesTest {
         assertEquals("a.txt", NoteText.fileName("a.txt"))
         assertEquals("a-b.md", NoteText.fileName("a/b"))
         assertEquals(3, NoteText.words(" one two\nthree "))
+    }
+
+    @Test fun noteDirectionFollowsTheFirstLetter() {
+        assertTrue(app.scrollback.notes.NoteText.isRtl("سلام دنیا"))
+        assertTrue(app.scrollback.notes.NoteText.isRtl("# ۱۲ - [ ] خرید **نان** and milk"))
+        assertFalse(app.scrollback.notes.NoteText.isRtl("Shopping: نان"))
+        assertFalse(app.scrollback.notes.NoteText.isRtl("123 - ..."))
+        assertFalse(app.scrollback.notes.NoteText.isRtl(""))
+        assertTrue(app.scrollback.notes.NoteText.isRtl("---\ntitle: x\ntags: [a]\n---\nیادداشت"))
     }
 }
