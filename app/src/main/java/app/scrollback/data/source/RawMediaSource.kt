@@ -47,7 +47,7 @@ class RawMediaSource(
     override fun playback(uri: String) = PlaybackRequest(Uri.parse(uri))
 
     override fun byteSource(uri: String, size: Long): DuplicateFinder.ByteSource {
-        val file = File(Uri.parse(uri).path!!)
+        val file = fileOf(uri)
         return object : DuplicateFinder.ByteSource {
             override val size: Long = size
             override fun readRange(offset: Long, length: Int): ByteArray = RandomAccessFile(file, "r").use { raf ->
@@ -60,8 +60,10 @@ class RawMediaSource(
         }
     }
 
-    override fun delete(uri: String): Boolean = File(Uri.parse(uri).path!!).delete()
+    override fun delete(uri: String): Boolean = fileOf(uri).delete()
 
     override fun shareUri(uri: String): Uri =
-        FileProvider.getUriForFile(context, "${context.packageName}.files", File(Uri.parse(uri).path!!))
+        FileProvider.getUriForFile(context, "${context.packageName}.files", fileOf(uri))
+
+    private fun fileOf(uri: String) = File(requireNotNull(Uri.parse(uri).path) { "Not a file URI" })
 }

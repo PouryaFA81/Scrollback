@@ -334,7 +334,7 @@ class VlcEngine private constructor(private val app: Context, private val contai
                 val dir = File(app.cacheDir, "subs").apply { mkdirs() }
                 val safe = name.replace(Regex("[^A-Za-z0-9._ -]"), "_").ifBlank { "subtitle.srt" }
                 val out = File(dir, safe)
-                app.contentResolver.openInputStream(uri)!!.use { inp -> out.outputStream().use { inp.copyTo(it) } }
+                (app.contentResolver.openInputStream(uri) ?: error("Can't read the subtitle file")).use { inp -> out.outputStream().use { inp.copyTo(it) } }
                 out
             }.getOrNull()
         } ?: return false

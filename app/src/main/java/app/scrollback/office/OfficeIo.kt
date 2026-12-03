@@ -67,7 +67,7 @@ class OfficeIo(private val context: Context, private val files: FileRepository) 
     }
 
     suspend fun writeTo(uri: Uri, text: String): Boolean = withContext(Dispatchers.IO) {
-        runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }; true }.getOrDefault(false)
+        runCatching { (context.contentResolver.openOutputStream(uri, "wt") ?: error("Can't write the file")).use { it.write(text.toByteArray(Charsets.UTF_8)) }; true }.getOrDefault(false)
     }
 
     /** A FileNode for a content:// or file:// URI from the picker or another app. */

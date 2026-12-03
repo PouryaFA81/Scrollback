@@ -55,8 +55,8 @@ object GitHubReleases {
     fun parse(json: String): ReleaseInfo {
         val o = JSONObject(json)
         val arr = o.optJSONArray("assets")
-        val assets = (0 until (arr?.length() ?: 0)).map { i ->
-            val a = arr!!.getJSONObject(i)
+        val assets = (0 until (arr?.length() ?: 0)).mapNotNull { i ->
+            val a = arr?.getJSONObject(i) ?: return@mapNotNull null
             ReleaseAsset(
                 name = a.optString("name"),
                 apiUrl = a.optString("url"),

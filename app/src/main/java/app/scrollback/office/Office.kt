@@ -153,7 +153,7 @@ object Docx {
         val numbering = numbering(pkg)
         val styles = headingStyles(pkg)
         val blocks = ArrayList<DocBlock>()
-        pkg.open(main)!!.use { s ->
+        (pkg.open(main) ?: throw java.io.IOException("Missing $main")).use { s ->
             val p = Xml.parser(s)
             var tableDepth = 0
             // Paragraph state
@@ -238,7 +238,7 @@ object Docx {
                 if (p.eventType != XmlPullParser.START_TAG) continue
                 when (p.local) {
                     "style" -> id = p.attr("styleId")
-                    "name" -> { val lvl = headingLevel(p.attr("val")); if (id != null && lvl > 0) out[id!!] = lvl }
+                    "name" -> { val lvl = headingLevel(p.attr("val")); val key = id; if (key != null && lvl > 0) out[key] = lvl }
                 }
             }
         }
@@ -287,7 +287,7 @@ object Xlsx {
         val shared = sharedStrings(pkg)
         val rels = pkg.rels(wb)
         val sheets = ArrayList<Pair<String, String>>() // name, part
-        pkg.open(wb)!!.use { s ->
+        (pkg.open(wb) ?: throw java.io.IOException("Missing $wb")).use { s ->
             val p = Xml.parser(s)
             while (p.next() != XmlPullParser.END_DOCUMENT) {
                 if (p.eventType == XmlPullParser.START_TAG && p.local == "sheet") {
@@ -394,7 +394,7 @@ object Pptx {
         if (!pkg.has(pres)) throw IOException("Not a presentation (ppt/presentation.xml missing)")
         val rels = pkg.rels(pres)
         val order = ArrayList<String>()
-        pkg.open(pres)!!.use { s ->
+        (pkg.open(pres) ?: throw java.io.IOException("Missing $pres")).use { s ->
             val p = Xml.parser(s)
             while (p.next() != XmlPullParser.END_DOCUMENT) {
                 if (p.eventType == XmlPullParser.START_TAG && p.local == "sldId") p.relId()?.let { rels[it] }?.let(order::add)

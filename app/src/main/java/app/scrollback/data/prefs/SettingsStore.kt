@@ -107,7 +107,8 @@ class SettingsStore(private val context: Context) {
 
     suspend fun verifyPin(pin: String): Boolean {
         val s = current()
-        return s.hasPin && PinHasher.verify(pin, s.pinSalt!!, s.pinHash!!)
+        val salt = s.pinSalt; val hash = s.pinHash
+        return s.hasPin && salt != null && hash != null && PinHasher.verify(pin, salt, hash)
     }
 
     suspend fun setRequirePinOnLaunch(v: Boolean) = context.dataStore.edit { it[K.requirePin] = v }

@@ -407,7 +407,7 @@ fun FullPlayerScreen(activity: FullPlayerActivity, engine: VlcEngine) {
                             val ab = engine.ab
                             ToolPill(null, when { ab.active -> "A-B on"; ab.a != null -> "Set B"; else -> "A-B" }, selected = ab.a != null) {
                                 poke(); engine.tapAb(); abTick++
-                                flash(null, when { engine.ab.active -> "Repeating ${PlayerMath.formatTime(engine.ab.a!!)}–${PlayerMath.formatTime(engine.ab.b!!)}"; engine.ab.a != null -> "A set at ${PlayerMath.formatTime(engine.ab.a!!)}"; else -> "A-B repeat off" })
+                                flash(null, engine.ab.let { ab -> val a = ab.a; val b = ab.b; when { a != null && b != null -> "Repeating ${PlayerMath.formatTime(a)}–${PlayerMath.formatTime(b)}"; a != null -> "A set at ${PlayerMath.formatTime(a)}"; else -> "A-B repeat off" } })
                             }
                             ToolPill(Icons.Outlined.ScreenRotation, when (activity.rotation) { FullPlayerActivity.Rotation.AUTO -> "Auto"; FullPlayerActivity.Rotation.LANDSCAPE -> "Landscape"; FullPlayerActivity.Rotation.PORTRAIT -> "Portrait" }) {
                                 poke(); activity.cycleRotation(layout?.let(::isLandscape) ?: true)

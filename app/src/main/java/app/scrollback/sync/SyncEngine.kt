@@ -129,7 +129,7 @@ class SyncEngine(
             for ((key, s) in incoming.items) {
                 for (id in snap.idsByKey[key].orEmpty()) {
                     tags.clearRefs(id)
-                    val tagIds = s.tags.map { name -> tags.byName(name)?.id ?: tags.insert(TagEntity(name = name)).let { if (it > 0) it else tags.byName(name)!!.id } }
+                    val tagIds = s.tags.map { name -> tags.byName(name)?.id ?: tags.insert(TagEntity(name = name)).let { if (it > 0) it else tags.byName(name)?.id ?: error("Tag vanished while syncing") } }
                     tags.insertRefs(tagIds.map { MediaTagRef(id, it) })
                     media.applyRemote(id, s.liked, s.likedAt, s.hidden, s.note, 0L, s.lastWatchedAt, s.watchCount, s.updatedAt)
                 }

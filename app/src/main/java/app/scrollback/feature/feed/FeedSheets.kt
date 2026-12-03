@@ -129,7 +129,7 @@ fun NotesSheet(item: MediaEntity, onDismiss: () -> Unit) {
     var note by remember(item.id) { mutableStateOf(item.note) }
     var tagText by remember(item.id) { mutableStateOf<String?>(null) }
     LaunchedEffect(current) {
-        if (tagText == null && current != null) tagText = Tags.format(current!!.map { it.name })
+        current?.let { c -> if (tagText == null) tagText = Tags.format(c.map { it.name }) }
     }
     GlassSheet(onDismiss) { close ->
         SheetTitle("Notes & tags")

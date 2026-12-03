@@ -168,7 +168,7 @@ fun NearbyScreen(onBack: () -> Unit) {
             item {
                 SectionCard {
                     val sub = when {
-                        state.error != null -> state.error!!
+                        state.error != null -> state.error.orEmpty()
                         !state.running -> "Starting…"
                         else -> buildString {
                             append("Visible as “${settings.alias}”")

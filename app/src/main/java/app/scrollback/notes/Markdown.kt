@@ -46,6 +46,7 @@ object Markdown {
         while (i < lines.size) {
             val line = lines[i]
             val f = fence.matchEntire(line)
+            val hm = heading.matchEntire(line); val bm = bullet.matchEntire(line); val om = ordered.matchEntire(line)
             when {
                 line.isBlank() -> flush()
                 f != null -> {
@@ -56,8 +57,8 @@ object Markdown {
                     while (i < lines.size && !lines[i].trimStart().startsWith(marker)) { body += lines[i]; i++ }
                     out += MdBlock.Code(f.groupValues[2], body.joinToString("\n"))
                 }
-                heading.matchEntire(line) != null -> {
-                    flush(); val m = heading.matchEntire(line)!!
+                hm != null -> {
+                    flush(); val m = hm
                     out += MdBlock.Heading(m.groupValues[1].length, m.groupValues[2])
                 }
                 rule.matches(line) -> { flush(); out += MdBlock.Rule }
@@ -67,13 +68,13 @@ object Markdown {
                     while (i < lines.size && lines[i].trimStart().startsWith(">")) { body += lines[i].trimStart().removePrefix(">").removePrefix(" "); i++ }
                     out += MdBlock.Quote(body.joinToString("\n")); continue
                 }
-                bullet.matchEntire(line) != null -> {
-                    flush(); val m = bullet.matchEntire(line)!!
+                bm != null -> {
+                    flush(); val m = bm
                     val box = m.groupValues[2]
                     out += MdBlock.ListItem(m.groupValues[3], indentOf(m.groupValues[1]), null, if (box.isEmpty()) null else box != " ")
                 }
-                ordered.matchEntire(line) != null -> {
-                    flush(); val m = ordered.matchEntire(line)!!
+                om != null -> {
+                    flush(); val m = om
                     out += MdBlock.ListItem(m.groupValues[3], indentOf(m.groupValues[1]), m.groupValues[2].toInt(), null)
                 }
                 '|' in line && i + 1 < lines.size && tableSep.matches(lines[i + 1]) -> {
