@@ -56,7 +56,8 @@ class DatabaseMigrationTest {
     @Test fun trashDaysLeftCountsDownFromThirty() {
         val day = 24L * 60 * 60 * 1000
         assertEquals(30, app.scrollback.files.Trash.daysLeft(0, 0))
-        assertEquals(29, app.scrollback.files.Trash.daysLeft(0, 1))
+        assertEquals(30, app.scrollback.files.Trash.daysLeft(0, 1))
+        assertEquals(1, app.scrollback.files.Trash.daysLeft(0, 29 * day + 1))
         assertEquals(0, app.scrollback.files.Trash.daysLeft(0, 30 * day))
         assertEquals(0, app.scrollback.files.Trash.daysLeft(0, 40 * day))
     }

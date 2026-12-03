@@ -376,7 +376,8 @@ fun FileBrowserScreen(root: FileNode, onBack: () -> Unit, onOpenNote: (FileNode)
             "Delete ${nodes.size} item${if (nodes.size == 1) "" else "s"}?",
             if (dir.isRemote) "This permanently deletes " + (nodes.singleOrNull()?.let { "“${it.name}”" } ?: "the selected items") +
                 (if (nodes.any { it.isDir }) " and everything inside" else "") + " on the server."
-            else (nodes.singleOrNull()?.let { "“${it.name}”" } ?: "The selected items") + " move to the Trash. You can restore them from Files → Tools → Trash for 30 days.",
+            else (nodes.singleOrNull()?.let { "“${it.name}” moves to the Trash. You can restore it" } ?: "The selected items move to the Trash. You can restore them") +
+                " from Files → Tools → Trash for 30 days.",
             "Delete",
             destructive = true,
             onConfirm = {

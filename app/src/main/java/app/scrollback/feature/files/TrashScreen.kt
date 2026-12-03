@@ -69,7 +69,7 @@ fun TrashScreen(onBack: () -> Unit) {
             if (all.isNotEmpty()) {
                 item {
                     SectionCard {
-                        SettingsRow("Empty Trash", subtitle = "Delete all ${all.size} items now", icon = Icons.Outlined.DeleteForever, onClick = { forever = all })
+                        SettingsRow("Empty Trash", subtitle = if (all.size == 1) "Delete the 1 item now" else "Delete all ${all.size} items now", icon = Icons.Outlined.DeleteForever, onClick = { forever = all })
                     }
                 }
                 item {

@@ -167,8 +167,10 @@ class Trash(private val context: Context, db: AppDatabase) {
         const val KEEP_DAYS = 30
         const val KEEP_MS = KEEP_DAYS * 24L * 60 * 60 * 1000
 
-        /** Whole days left before [deletedAt] + 30 days, never below 0. */
-        fun daysLeft(deletedAt: Long, now: Long): Int =
-            ((deletedAt + KEEP_MS - now).coerceAtLeast(0) / (24L * 60 * 60 * 1000)).toInt()
+        /** Days left before the purge, rounded up (30 right after deleting), never below 0. */
+        fun daysLeft(deletedAt: Long, now: Long): Int {
+            val day = 24L * 60 * 60 * 1000
+            return ((deletedAt + KEEP_MS - now).coerceAtLeast(0) + day - 1).div(day).toInt()
+        }
     }
 }

@@ -250,7 +250,7 @@ fun InfoSheet(item: MediaEntity, onDismiss: () -> Unit) {
                 onConfirm = {
                     container.appScope.launch(Dispatchers.Main) {
                         val ok = repo.deleteFile(item)
-                        Toast.makeText(ctx, if (ok) "Deleted" else "Couldn't delete this file", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, if (!ok) "Couldn't delete this file" else if (container.auth.isRemote(item.uri)) "Deleted" else "Moved to Trash", Toast.LENGTH_SHORT).show()
                     }
                     close()
                 },
