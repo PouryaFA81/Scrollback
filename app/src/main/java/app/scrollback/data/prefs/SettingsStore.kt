@@ -28,6 +28,8 @@ data class Settings(
     val savedNewestFirst: Boolean = true,
     val picturesNewestFirst: Boolean = true,
     val filesGrid: Boolean = false,
+    /** Notes text direction: "auto" (from the first letter), "rtl" or "ltr". */
+    val notesDirection: String = "auto",
     /** "name", "date", "size" or "type". */
     val filesSort: String = "name",
     val filesAscending: Boolean = true,
@@ -60,6 +62,7 @@ class SettingsStore(private val context: Context) {
         val savedNewest = booleanPreferencesKey("saved_newest_first")
         val picturesNewest = booleanPreferencesKey("pictures_newest_first")
         val filesGrid = booleanPreferencesKey("files_grid")
+        val notesDirection = stringPreferencesKey("notes_direction")
         val filesSort = stringPreferencesKey("files_sort")
         val filesAsc = booleanPreferencesKey("files_ascending")
         val showMusic = booleanPreferencesKey("show_music")
@@ -82,6 +85,7 @@ class SettingsStore(private val context: Context) {
             savedNewestFirst = p[K.savedNewest] ?: true,
             picturesNewestFirst = p[K.picturesNewest] ?: true,
             filesGrid = p[K.filesGrid] ?: false,
+            notesDirection = p[K.notesDirection] ?: "auto",
             filesSort = p[K.filesSort] ?: "name",
             filesAscending = p[K.filesAsc] ?: true,
             showMusic = p[K.showMusic] ?: true,
@@ -125,5 +129,6 @@ class SettingsStore(private val context: Context) {
     suspend fun setAutoScrollPhotoSeconds(v: Int) = context.dataStore.edit { it[K.autoScrollPhoto] = v }
     suspend fun setSavedFolder(v: String) = context.dataStore.edit { it[K.savedFolder] = v }
     suspend fun setFilesGrid(v: Boolean) = context.dataStore.edit { it[K.filesGrid] = v }
+    suspend fun setNotesDirection(v: String) = context.dataStore.edit { it[K.notesDirection] = v }
     suspend fun setFilesSort(by: String, ascending: Boolean) = context.dataStore.edit { it[K.filesSort] = by; it[K.filesAsc] = ascending }
 }

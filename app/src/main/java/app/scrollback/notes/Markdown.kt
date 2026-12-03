@@ -198,6 +198,16 @@ object NoteText {
     fun isNote(name: String) = name.substringAfterLast('.', "").lowercase() in EXTENSIONS
     fun isMarkdown(name: String) = name.substringAfterLast('.', "").lowercase() in setOf("md", "markdown")
     fun words(text: String): Int = Regex("\\S+").findAll(text).count()
+    /** True when the first letter with a direction is right-to-left (Persian, Arabic, Hebrew); markup and digits are skipped. */
+    fun isRtl(text: String): Boolean {
+        // Skip YAML front matter (Obsidian notes start with English keys like "title:").
+        val body = if (text.startsWith("---\n")) text.indexOf("\n---", 4).let { if (it < 0) text else text.substring(it + 4) } else text
+        for (ch in body) when (Character.getDirectionality(ch)) {
+            Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return true
+            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
+        }
+        return false
+    }
     /** "Shopping list" -> "Shopping list.md"; keeps a typed .txt/.md extension. */
     fun fileName(title: String): String {
         val t = title.trim().replace(Regex("[\\\\/:*?\"<>|]"), "-").ifBlank { "Untitled" }

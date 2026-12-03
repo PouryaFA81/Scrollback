@@ -42,6 +42,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +56,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.material.icons.outlined.FormatTextdirectionLToR
+import androidx.compose.material.icons.outlined.FormatTextdirectionRToL
+import androidx.compose.material.icons.outlined.Translate
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.scrollback.data.prefs.Settings
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -87,6 +96,10 @@ fun NoteEditorScreen(file: FileNode, onBack: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf(false) }
     val dirty = loaded != null && value.text != saved
+    val direction = container.settings.settings.collectAsStateWithLifecycle(Settings()).value.notesDirection
+    // Auto follows the note's first letter; RTL/LTR force every line (Persian notes with English words, and back).
+    val rtl = when (direction) { "rtl" -> true; "ltr" -> false; else -> NoteText.isRtl(value.text) }
+    val textDirection = when (direction) { "rtl" -> TextDirection.Rtl; "ltr" -> TextDirection.Ltr; else -> TextDirection.Content }
 
     LaunchedEffect(file.key) {
         val t = files.readText(file)
@@ -125,12 +138,23 @@ fun NoteEditorScreen(file: FileNode, onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall, color = SbColors.TextSecondary,
                 )
             }
+            GlassIconButton(
+                when (direction) { "rtl" -> Icons.Outlined.FormatTextdirectionRToL; "ltr" -> Icons.Outlined.FormatTextdirectionLToR; else -> Icons.Outlined.Translate },
+                "Text direction: " + when (direction) { "rtl" -> "right to left"; "ltr" -> "left to right"; else -> "auto" },
+                {
+                    val next = when (direction) { "auto" -> "rtl"; "rtl" -> "ltr"; else -> "auto" }
+                    container.appScope.launch { container.settings.setNotesDirection(next) }
+                    Toast.makeText(ctx, "Text direction: " + when (next) { "rtl" -> "right to left"; "ltr" -> "left to right"; else -> "auto (from the first letter)" }, Toast.LENGTH_SHORT).show()
+                },
+                size = 40.dp,
+            )
+            Spacer(Modifier.size(SbSpace.s))
             if (markdown) SegmentedToggle(listOf("Edit", "Preview"), if (preview) 1 else 0, { preview = it == 1 })
             Spacer(Modifier.size(SbSpace.s))
             GlassIconButton(Icons.Outlined.Save, "Save", { scope.launch { if (save()) Toast.makeText(ctx, "Saved", Toast.LENGTH_SHORT).show() } }, size = 40.dp,
                 tint = if (dirty) SbColors.TextPrimary else SbColors.TextTertiary)
         }
-        when {
+        CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) { when {
             failed != null -> EmptyState(Icons.Outlined.Title, "Can't edit this file", failed.orEmpty())
             loaded == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = SbColors.TextSecondary) }
             preview -> Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -143,6 +167,7 @@ fun NoteEditorScreen(file: FileNode, onBack: () -> Unit) {
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = SbColors.TextPrimary,
                         fontFamily = if (markdown) FontFamily.Default else FontFamily.Monospace,
+                        textDirection = textDirection,
                     ),
                     cursorBrush = SolidColor(SbColors.Accent),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -170,6 +195,6 @@ fun NoteEditorScreen(file: FileNode, onBack: () -> Unit) {
                     tool(Icons.Outlined.Link, "Link") { MdEdit.link(value.text, sel.start, sel.end) }
                 }
             }
-        }
+        } }
     }
 }
