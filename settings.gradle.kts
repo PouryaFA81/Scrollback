@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Scrollback"
 include(":app")
+include(":core:net")

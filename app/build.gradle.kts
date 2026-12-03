@@ -95,6 +95,7 @@ ksp {
 }
 
 dependencies {
+    implementation(project(":core:net")) // 0.17: redirect-safe HTTP, Test connection, local network
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.compose.bom))
