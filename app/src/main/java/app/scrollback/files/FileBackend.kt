@@ -133,6 +133,22 @@ class SafFileBackend(private val resolver: ContentResolver) : FileBackend {
     }
 }
 
+/**
+ * Runs a server operation and turns a server-side failure (permission denied, dropped connection,
+ * SMB status errors) into null so the UI can show "Couldn't ..." instead of crashing the app.
+ * Coroutine cancellation is not swallowed: it is not an IOException or RuntimeException subtype
+ * that this catches ([kotlin.coroutines.cancellation.CancellationException] is rethrown).
+ */
+internal fun <T> serverOp(block: () -> T): T? = try {
+    block()
+} catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    throw e
+} catch (e: java.io.IOException) {
+    null
+} catch (e: RuntimeException) {
+    null
+}
+
 /** SFTP/SMB through [app.scrollback.remote.fs.RemoteStorage]. Errors surface as exceptions to the repository. */
 class RemoteFileBackend(private val storage: app.scrollback.remote.fs.RemoteStorage) : FileBackend {
     private fun acc(n: FileNode) = n.treeUri ?: throw java.io.IOException("No account")
@@ -142,27 +158,27 @@ class RemoteFileBackend(private val storage: app.scrollback.remote.fs.RemoteStor
         fs.list(dir.id).filter { !it.name.startsWith(".") }.map { FileNode.remote(acc(dir), it) }
     }
 
-    override fun createDir(parent: FileNode, name: String): FileNode? = storage.use(acc(parent)) { fs ->
+    override fun createDir(parent: FileNode, name: String): FileNode? = serverOp { storage.use(acc(parent)) { fs ->
         val p = child(parent, name)
         fs.mkdir(p)
         FileNode.remote(acc(parent), app.scrollback.remote.fs.RemoteEntry(p, name, true, 0, System.currentTimeMillis()))
-    }
+    } }
 
-    override fun createFile(parent: FileNode, name: String, mime: String): Pair<FileNode, OutputStream>? = storage.use(acc(parent)) { fs ->
+    override fun createFile(parent: FileNode, name: String, mime: String): Pair<FileNode, OutputStream>? = serverOp { storage.use(acc(parent)) { fs ->
         val p = child(parent, name)
         FileNode.remote(acc(parent), app.scrollback.remote.fs.RemoteEntry(p, name, false, 0, System.currentTimeMillis())) to fs.openWrite(p)
-    }
+    } }
 
-    override fun rename(node: FileNode, newName: String): FileNode? = storage.use(acc(node)) { fs ->
+    override fun rename(node: FileNode, newName: String): FileNode? = serverOp { storage.use(acc(node)) { fs ->
         val to = app.scrollback.remote.fs.RemotePaths.join(app.scrollback.remote.fs.RemotePaths.parent(node.id), newName)
         fs.rename(node.id, to)
         node.copy(id = to, name = newName, path = to)
-    }
+    } }
 
     override fun delete(node: FileNode): Boolean = runCatching { storage.use(acc(node)) { it.delete(node.id, node.isDir) }; true }.getOrDefault(false)
 
-    override fun openInput(node: FileNode): InputStream? = storage.use(acc(node)) { it.openRead(node.id) }
-    override fun openOutput(node: FileNode): OutputStream? = storage.use(acc(node)) { it.openWrite(node.id) }
+    override fun openInput(node: FileNode): InputStream? = serverOp { storage.use(acc(node)) { it.openRead(node.id) } }
+    override fun openOutput(node: FileNode): OutputStream? = serverOp { storage.use(acc(node)) { it.openWrite(node.id) } }
 
     override fun move(node: FileNode, fromParent: FileNode, toDir: FileNode): FileNode? {
         if (node.treeUri != toDir.treeUri) return null

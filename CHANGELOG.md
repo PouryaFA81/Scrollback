@@ -9,6 +9,16 @@ Ready-to-paste release notes for each version are in [docs/releases](docs/releas
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-03
+
+A small fix for 0.16.0.
+
+### Fixed
+
+- **SFTP and SMB servers:** creating a folder, renaming, or opening a file where the server says
+  "permission denied" (a read-only folder, for example) closed the app. It now shows "Couldn't
+  create the folder" or "Couldn't rename" and carries on.
+
 ## [0.16.0] - 2026-12-03
 
 0.16 Stabilize: safer deletes, a feed that stays put, and a few quality fixes. No private setup
