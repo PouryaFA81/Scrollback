@@ -9,31 +9,51 @@ Ready-to-paste release notes for each version are in [docs/releases](docs/releas
 
 ## [Unreleased]
 
-### Changed
+## [0.16.0] - 2026-12-03
 
-- **Watch history:** **Library → History** keeps what you watched and when, without saving or
-  resuming playback positions. Videos in the feed and library items in Scrollback Player now start
-  from the beginning, and any previously stored positions are cleared on upgrade.
-
-### Fixed
-
-- **Feed:** kept your current video in both the Feed tab and pushed feeds (History, Liked,
-  Search, playlists, Pictures) when returning from the background or screen lock.
-- **Feed:** removed shadowy rings under the right-hand rail buttons over light videos, and stopped
-  the black rectangle flash when swiping quickly between clips.
+0.16 Stabilize: safer deletes, a feed that stays put, and a few quality fixes. No private setup
+details are in this release.
 
 ### Added
 
+- **Trash.** Deleting a file on this device (from Files, the feed, or Duplicates) moves it to
+  **Files → Tools → Trash** for 30 days. You can restore it or delete it for good. Items older
+  than 30 days are removed when the app starts. Files deleted on a server are still deleted
+  there, and the prompts now say so. Without all-files access, the Videos and Images screens use
+  Android's own trash.
+- **Notes text direction.** The note editor has a button that cycles **Auto**, **right to left**
+  and **left to right**. Auto follows the first letter of the note (and skips YAML front matter),
+  so Persian notes read right to left. The editor, cursor and Markdown preview follow the
+  setting.
 - **Local crash log.** Uncaught crashes are saved on your device under **Settings → About → Crash
   log**, with URLs, tokens, LAN addresses and storage paths redacted. Nothing is uploaded; tap
   **Share log** to export through Android's share sheet, or **Clear crash log** to remove entries.
 
+### Changed
+
+- **Watch history.** **Library → History** keeps what you watched and when, without saving or
+  resuming playback positions. Videos in the feed and library items in Scrollback Player now start
+  from the beginning, and any previously stored positions are cleared on upgrade.
+- **Copy, cut and paste** (Files, including between this device and an SFTP or SMB server):
+  progress shows how many bytes have been copied, Cancel stops a transfer and removes a
+  half-written copy without deleting the source, and a Move only deletes the source after the
+  copy has been checked.
+
+### Fixed
+
+- **Feed:** kept your current video in both the Feed tab and pushed feeds (History, Liked,
+  Search, playlists, Pictures) when returning from the background, locking the screen, or after
+  Android closes the app.
+- **Feed:** the previous video no longer flashes for a frame or two after a swipe.
+- **Feed:** removed shadowy rings under the right-hand rail buttons over light videos, and stopped
+  the black rectangle flash when swiping quickly between clips.
+- **Stability:** replaced every forced non-null assertion (`!!`) in the app with explicit handling,
+  so a missing value can no longer crash it.
+
 ### Coming soon
 
-See [ROADMAP.md](ROADMAP.md) for the full plan. Next up (0.16, polish):
-
-- Swipe between sub-tabs in more places: the Feed's Random | Saved and the Watch sections
-- Keeping the download size in check
+See [ROADMAP.md](ROADMAP.md). Next up (0.17, split into modules) is internal only: no
+user-visible change. After that, 0.18 is Persian strings and a backup of settings and playlists.
 
 ## [0.15.0] - 2026-11-20
 
