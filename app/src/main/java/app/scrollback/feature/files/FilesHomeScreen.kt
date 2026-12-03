@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Android
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Folder
@@ -359,6 +360,12 @@ private fun ToolsCard(onOpenTool: (String) -> Unit) {
             subtitle = "Convert videos via vertd; images, audio and docs in VERT",
             leading = { Icon(Icons.Outlined.Transform, null, tint = SbColors.TextPrimary) },
             onClick = { onOpenTool("convert") },
+        )
+        ListRow(
+            title = "Trash",
+            subtitle = "Restore files deleted in the last 30 days",
+            leading = { Icon(Icons.Outlined.DeleteOutline, null, tint = SbColors.TextPrimary) },
+            onClick = { onOpenTool("trash") },
         )
     }
 }

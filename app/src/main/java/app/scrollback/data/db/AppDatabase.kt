@@ -18,8 +18,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PlaylistEntity::class,
         PlaylistEntry::class,
         SyncTombstone::class,
+        TrashEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -27,11 +28,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun media(): MediaDao
     abstract fun tags(): TagDao
     abstract fun playlists(): PlaylistDao
+    abstract fun trash(): TrashDao
 
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "scrollback.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
 
         /** v0.3: remote sources (accounts, previews, offline copies), sync clocks, music tags. */
@@ -54,6 +56,17 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("UPDATE media SET lastPositionMs = 0 WHERE lastPositionMs != 0")
             }
         }
+
+        /** v0.16: Trash for deleted local files (restore within 30 days). */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(MIGRATION_4_5_SQL)
+            }
+        }
+
+        const val MIGRATION_4_5_SQL = "CREATE TABLE IF NOT EXISTS `trash` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
+            "`isDir` INTEGER NOT NULL, `size` INTEGER NOT NULL, `deletedAt` INTEGER NOT NULL, `kind` TEXT NOT NULL, `treeUri` TEXT, " +
+            "`originalParent` TEXT NOT NULL, `slotId` TEXT NOT NULL, `itemId` TEXT NOT NULL, `mediaId` INTEGER)"
 
         val MIGRATION_1_2_SQL = listOf(
             "ALTER TABLE sources ADD COLUMN accountId TEXT",

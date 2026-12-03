@@ -42,4 +42,22 @@ class DatabaseMigrationTest {
         assertFalse(sql.contains("lastWatchedAt"))
         assertFalse(sql.contains("watchCount"))
     }
+
+    @Test fun migration4To5CreatesTrashTableMatchingTheSchema() {
+        val migration = AppDatabase.MIGRATION_4_5
+        assertEquals(4, migration.startVersion)
+        assertEquals(5, migration.endVersion)
+        // Room validates the table on open; the exported schema must hold exactly this statement.
+        val schema = java.io.File("schemas/app.scrollback.data.db.AppDatabase/5.json").readText()
+        val expected = AppDatabase.MIGRATION_4_5_SQL.replace("IF NOT EXISTS `trash`", "IF NOT EXISTS `\${TABLE_NAME}`")
+        assertTrue(schema.contains(expected.replace("\"", "\\\"")))
+    }
+
+    @Test fun trashDaysLeftCountsDownFromThirty() {
+        val day = 24L * 60 * 60 * 1000
+        assertEquals(30, app.scrollback.files.Trash.daysLeft(0, 0))
+        assertEquals(29, app.scrollback.files.Trash.daysLeft(0, 1))
+        assertEquals(0, app.scrollback.files.Trash.daysLeft(0, 30 * day))
+        assertEquals(0, app.scrollback.files.Trash.daysLeft(0, 40 * day))
+    }
 }

@@ -236,14 +236,15 @@ fun InfoSheet(item: MediaEntity, onDismiss: () -> Unit) {
         }
         SettingsRow(
             title = "Delete file",
-            subtitle = if (container.auth.isRemote(item.uri)) "Deletes it on the server" else "Removes it from the device folder",
+            subtitle = if (container.auth.isRemote(item.uri)) "Deletes it on the server" else "Moves it to the Trash for 30 days",
             icon = Icons.Outlined.Delete,
             onClick = { confirmDelete = true },
         )
         if (confirmDelete) {
             ConfirmDialog(
                 title = "Delete this file?",
-                body = "\"${item.name}\" will be permanently deleted from its folder.",
+                body = if (container.auth.isRemote(item.uri)) "\"${item.name}\" will be permanently deleted on the server."
+                else "\"${item.name}\" moves to the Trash. You can restore it from Files → Tools → Trash for 30 days.",
                 confirmLabel = "Delete",
                 destructive = true,
                 onConfirm = {

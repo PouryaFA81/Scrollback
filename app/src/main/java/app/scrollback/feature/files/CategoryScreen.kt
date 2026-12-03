@@ -84,7 +84,7 @@ fun CategoryScreen(category: Category, onBack: () -> Unit, onOpenDoc: ((FileNode
     val grid = rememberLazyGridState()
     val collapsed by grid.collapsedState()
     val deleteRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
-        if (r.resultCode == Activity.RESULT_OK) Toast.makeText(ctx, "Deleted", Toast.LENGTH_SHORT).show()
+        if (r.resultCode == Activity.RESULT_OK) Toast.makeText(ctx, "Moved to the system trash", Toast.LENGTH_SHORT).show()
         selection = emptySet(); refresh++
     }
     BackHandler(enabled = selection.isNotEmpty()) { selection = emptySet() }
@@ -114,7 +114,7 @@ fun CategoryScreen(category: Category, onBack: () -> Unit, onOpenDoc: ((FileNode
                         BarAction("Delete", Icons.Outlined.Delete) {
                             if (files.hasAllFilesAccess()) deleting = selected
                             else {
-                                val pi = MediaStore.createDeleteRequest(ctx.contentResolver, selected.map { it.uri })
+                                val pi = MediaStore.createTrashRequest(ctx.contentResolver, selected.map { it.uri }, true)
                                 deleteRequest.launch(IntentSenderRequest.Builder(pi.intentSender).build())
                             }
                         },
@@ -149,10 +149,10 @@ fun CategoryScreen(category: Category, onBack: () -> Unit, onOpenDoc: ((FileNode
     }
 
     deleting?.let { nodes ->
-        ConfirmDialog("Delete ${nodes.size} files?", "They are permanently deleted from your device.", "Delete", destructive = true, onConfirm = {
+        ConfirmDialog("Delete ${nodes.size} files?", "They move to the Trash (Files → Tools → Trash) for 30 days.", "Delete", destructive = true, onConfirm = {
             scope.launch {
                 val r = files.delete(nodes)
-                Toast.makeText(ctx, if (r.failed == 0) "Deleted ${r.ok}" else "${r.ok} deleted, ${r.failed} failed", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, if (r.failed == 0) "Moved ${r.ok} to Trash" else "${r.ok} moved to Trash, ${r.failed} failed", Toast.LENGTH_SHORT).show()
                 selection = emptySet(); refresh++
             }
         }, onDismiss = { deleting = null })
