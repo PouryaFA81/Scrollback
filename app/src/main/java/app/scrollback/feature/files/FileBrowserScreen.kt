@@ -77,6 +77,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.scrollback.data.prefs.Settings
 import app.scrollback.data.source.SourceType
 import app.scrollback.files.Clipboard
+import app.scrollback.ui.components.Fmt
 import app.scrollback.files.FileNames
 import app.scrollback.files.FileNode
 import app.scrollback.files.FileSort
@@ -156,6 +157,7 @@ fun FileBrowserScreen(root: FileNode, onBack: () -> Unit, onOpenNote: (FileNode)
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf<String?>(null) }
+    var pasteJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var sortMenu by remember { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<FileNode?>(null) }
@@ -302,14 +304,21 @@ fun FileBrowserScreen(root: FileNode, onBack: () -> Unit, onOpenNote: (FileNode)
                     SelectionBar(
                         listOf(
                             BarAction("Paste ${clip.nodes.size} here", Icons.Outlined.ContentPaste, enabled = dir.canWrite && busy == null) {
-                                scope.launch {
-                                    busy = if (clip.move) "Moving…" else "Copying…"
-                                    val r = files.paste(clip, dir) { busy = (if (clip.move) "Moving " else "Copying ") + it }
-                                    busy = null
-                                    done(if (r.failed == 0) "Done: ${r.ok} item(s)" else "${r.ok} done, ${r.failed} failed")
+                                pasteJob = scope.launch {
+                                    val verb = if (clip.move) "Moving " else "Copying "
+                                    busy = verb.trim() + "…"
+                                    try {
+                                        val r = files.paste(clip, dir) { p ->
+                                            busy = verb + p.name + if (p.totalBytes > 0) " · ${Fmt.size(ctx, p.doneBytes)} of ${Fmt.size(ctx, p.totalBytes)}" else ""
+                                        }
+                                        done(if (r.failed == 0) "Done: ${r.ok} item(s)" else "${r.ok} done, ${r.failed} failed")
+                                    } catch (e: kotlinx.coroutines.CancellationException) {
+                                        done("Cancelled. Nothing was deleted from the source.")
+                                        throw e
+                                    } finally { busy = null; pasteJob = null }
                                 }
                             },
-                            BarAction("Cancel", Icons.Outlined.Close) { files.setClipboard(null) },
+                            BarAction("Cancel", Icons.Outlined.Close) { pasteJob?.cancel() ?: files.setClipboard(null) },
                         ),
                     )
                 }

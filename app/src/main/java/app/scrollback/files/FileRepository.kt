@@ -146,43 +146,35 @@ class FileRepository(
         OpResult(ok, failed)
     }
 
-    /** Pastes the clipboard into [dest]; moves use a native move when possible, else copy + delete. */
-    suspend fun paste(clip: Clipboard, dest: FileNode, onProgress: (String) -> Unit = {}): OpResult = withContext(Dispatchers.IO) {
+    /**
+     * Pastes the clipboard into [dest]. A Move inside one storage is a native rename; otherwise it copies and
+     * deletes the source only after the copy was written and verified. Cancelling the caller's job stops at the
+     * next block and removes the half-written copy.
+     */
+    suspend fun paste(clip: Clipboard, dest: FileNode, onProgress: (PasteProgress) -> Unit = {}): OpResult = withContext(Dispatchers.IO) {
         var ok = 0
         var failed = 0
-        for (n in clip.nodes) {
-            onProgress(n.name)
-            if (n.kind == dest.kind && n.id == dest.id) { failed++; continue } // into itself
-            val success = runCatching {
-                if (clip.move) {
-                    val native = if (n.kind == dest.kind) backend(n).move(n, clip.fromParent, dest) else null
-                    native != null || (copyRecursive(n, dest) && backend(n).delete(n))
-                } else {
-                    copyRecursive(n, dest)
-                }
-            }.getOrDefault(false)
-            if (success) ok++ else failed++
+        val copier = FileCopier(::backend) { n -> if (n.kind == NodeKind.MEDIA) resolver.openInputStream(n.uri) else backend(n).openInput(n) }
+        val total = runCatching { copier.totalSize(clip.nodes) }.getOrDefault(0L)
+        try {
+            for (n in clip.nodes) {
+                onProgress(PasteProgress(n.name, 0, total))
+                if (n.kind == dest.kind && n.id == dest.id) { failed++; continue } // into itself
+                val success = runCatching {
+                    if (clip.move) {
+                        val native = if (n.kind == dest.kind) backend(n).move(n, clip.fromParent, dest) else null
+                        native != null || (copier.copy(n, dest, total, onProgress) && backend(n).delete(n))
+                    } else {
+                        copier.copy(n, dest, total, onProgress)
+                    }
+                }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrDefault(false)
+                if (success) ok++ else failed++
+            }
+        } finally {
+            // Cancelled or finished: a Move's clipboard is spent only if everything went through.
+            if (clip.move && failed == 0) _clipboard.value = null
         }
-        if (clip.move) _clipboard.value = null
         OpResult(ok, failed)
-    }
-
-    private fun copyRecursive(src: FileNode, destDir: FileNode): Boolean {
-        val db = backend(destDir)
-        val existing = db.list(destDir).map { it.name.lowercase() }.toSet()
-        val name = FileNames.unique(src.name, src.isDir) { it.lowercase() in existing }
-        return if (src.isDir) {
-            val newDir = db.createDir(destDir, name) ?: return false
-            backend(src).list(src).all { copyRecursive(it, newDir) }
-        } else {
-            val input = when (src.kind) {
-                NodeKind.MEDIA -> resolver.openInputStream(src.uri)
-                else -> backend(src).openInput(src)
-            } ?: return false
-            val (_, out) = db.createFile(destDir, name, src.mime.ifBlank { Mime.guess(name) }) ?: run { input.close(); return false }
-            input.use { i -> out.use { o -> i.copyTo(o, 256 * 1024) } }
-            true
-        }
     }
 
     /** Recursive name search below [root] (bounded so huge trees stay responsive). */
