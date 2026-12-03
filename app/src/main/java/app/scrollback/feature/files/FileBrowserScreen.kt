@@ -374,8 +374,10 @@ fun FileBrowserScreen(root: FileNode, onBack: () -> Unit, onOpenNote: (FileNode)
     deleting?.let { nodes ->
         ConfirmDialog(
             "Delete ${nodes.size} item${if (nodes.size == 1) "" else "s"}?",
-            "This permanently deletes " + (nodes.singleOrNull()?.let { "“${it.name}”" } ?: "the selected items") +
-                (if (nodes.any { it.isDir }) " and everything inside." else "."),
+            if (dir.isRemote) "This permanently deletes " + (nodes.singleOrNull()?.let { "“${it.name}”" } ?: "the selected items") +
+                (if (nodes.any { it.isDir }) " and everything inside" else "") + " on the server."
+            else (nodes.singleOrNull()?.let { "“${it.name}” moves to the Trash. You can restore it" } ?: "The selected items move to the Trash. You can restore them") +
+                " from Files → Tools → Trash for 30 days.",
             "Delete",
             destructive = true,
             onConfirm = {
@@ -383,7 +385,8 @@ fun FileBrowserScreen(root: FileNode, onBack: () -> Unit, onOpenNote: (FileNode)
                     busy = "Deleting…"
                     val r = files.delete(nodes)
                     busy = null
-                    done(if (r.failed == 0) "Deleted ${r.ok}" else "${r.ok} deleted, ${r.failed} failed")
+                    val verb = if (dir.isRemote) "deleted" else "moved to Trash"
+                    done(if (r.failed == 0) "${r.ok} $verb" else "${r.ok} $verb, ${r.failed} failed")
                 }
             },
             onDismiss = { deleting = null },

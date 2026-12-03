@@ -53,6 +53,7 @@ class LibraryRepository(
     private val sources: MediaSourceRegistry,
     private val scope: kotlinx.coroutines.CoroutineScope,
     private val settings: app.scrollback.data.prefs.SettingsStore? = null,
+    private val trash: app.scrollback.files.Trash? = null,
 ) {
     private val sourceDao = db.sources()
     private val mediaDao = db.media()
@@ -407,11 +408,29 @@ class LibraryRepository(
 
     suspend fun mediaSourceFor(item: MediaEntity): MediaSource? = sourceFor(item.sourceId)
 
-    /** Deletes the file from its source, then from the index. */
+    /** Local files go to the Trash (the row is hidden until restore); server files are deleted, then dropped from the index. */
     suspend fun deleteFile(item: MediaEntity): Boolean = withContext(Dispatchers.IO) {
-        val ok = sourceFor(item.sourceId)?.delete(item.uri) ?: false
+        val source = sourceFor(item.sourceId)
+        val local = runCatching { trashNode(item, source?.type) }.getOrNull()
+        if (trash != null && local != null) return@withContext trash.put(local, item.id)
+        val ok = source?.delete(item.uri) ?: false
         if (ok) mediaDao.delete(item.id)
         ok
+    }
+
+    private fun trashNode(item: MediaEntity, type: app.scrollback.data.source.SourceType?): app.scrollback.files.FileNode? = when (type) {
+        app.scrollback.data.source.SourceType.FILE -> Uri.parse(item.uri).path?.let { app.scrollback.files.FileNode.raw(java.io.File(it)) }
+        app.scrollback.data.source.SourceType.SAF_TREE -> Uri.parse(item.uri).let { u ->
+            app.scrollback.files.FileNode(
+                kind = app.scrollback.files.NodeKind.SAF,
+                id = android.provider.DocumentsContract.getDocumentId(u),
+                name = item.name,
+                isDir = false,
+                size = item.size,
+                treeUri = android.provider.DocumentsContract.buildTreeDocumentUri(u.authority, android.provider.DocumentsContract.getTreeDocumentId(u)).toString(),
+            )
+        }
+        else -> null
     }
 
     // ---- Playlists -----------------------------------------------------------------------

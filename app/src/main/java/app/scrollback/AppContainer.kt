@@ -44,12 +44,13 @@ class AppContainer(
     val sources = MediaSourceRegistry(context, accounts, dav)
     /** v0.7: SFTP + SMB connections (one live connection per account, opened on demand). */
     val remoteStorage = app.scrollback.remote.fs.RemoteStorage(accounts)
-    val library = LibraryRepository(context, db, sources, appScope, settings)
+    val trash = app.scrollback.files.Trash(context, db)
+    val library = LibraryRepository(context, db, sources, appScope, settings, trash)
     val playback = app.scrollback.player.Playback(context, http, auth, remoteStorage)
     val downloader = app.scrollback.remote.Downloader(context, http, auth)
     val sync = app.scrollback.sync.SyncEngine(db, accounts, dav)
     val duplicates = DuplicateRepository(db, library)
-    val files = app.scrollback.files.FileRepository(context, remoteStorage)
+    val files = app.scrollback.files.FileRepository(context, remoteStorage, trash)
     /** In-app updates: GitHub Releases, only on demand (Settings → Check for update). */
     val updater = app.scrollback.update.Updater(context, http, credentials)
     val vert = app.scrollback.convert.VertService(context, http, credentials)
@@ -80,6 +81,7 @@ class AppContainer(
             hasPin.collect { has -> if (!has) _session.update { it.copy(hiddenRevealed = true) } }
         }
         appScope.launch { library.ensurePlaylistUuids() }
+        appScope.launch { runCatching { trash.purgeExpired() } }
     }
 
     /** Subsonic/OpenSubsonic and Jellyfin clients. */

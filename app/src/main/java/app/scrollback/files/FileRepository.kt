@@ -33,7 +33,11 @@ data class Clipboard(val nodes: List<FileNode>, val fromParent: FileNode, val mo
 data class OpResult(val ok: Int, val failed: Int)
 
 /** File manager data: roots, browsing, MediaStore categories, storage summary and file operations. */
-class FileRepository(private val context: Context, private val storage: app.scrollback.remote.fs.RemoteStorage) {
+class FileRepository(
+    private val context: Context,
+    private val storage: app.scrollback.remote.fs.RemoteStorage,
+    private val trash: Trash? = null,
+) {
     private val resolver = context.contentResolver
     val raw = RawFileBackend()
     val saf = SafFileBackend(resolver)
@@ -126,12 +130,15 @@ class FileRepository(private val context: Context, private val storage: app.scro
 
     suspend fun rename(node: FileNode, newName: String): FileNode? = withContext(Dispatchers.IO) { backend(node).rename(node, newName) }
 
+    /** Local files go to the [Trash]; server files are deleted on the server. */
     suspend fun delete(nodes: List<FileNode>): OpResult = withContext(Dispatchers.IO) {
         var ok = 0
         var failed = 0
         nodes.forEach { n ->
-            val done = when (n.kind) {
-                NodeKind.MEDIA -> runCatching { resolver.delete(n.uri, null, null) > 0 }.getOrDefault(false)
+            val done = when {
+                n.kind == NodeKind.REMOTE -> backend(n).delete(n)
+                trash != null -> trash.put(n)
+                n.kind == NodeKind.MEDIA -> runCatching { resolver.delete(n.uri, null, null) > 0 }.getOrDefault(false)
                 else -> backend(n).delete(n)
             }
             if (done) ok++ else failed++

@@ -329,3 +329,18 @@ interface PlaylistDao {
     @Query("SELECT * FROM sync_tombstones")
     suspend fun tombstones(): List<SyncTombstone>
 }
+
+@Dao
+interface TrashDao {
+    @Query("SELECT * FROM trash ORDER BY deletedAt DESC")
+    fun observe(): Flow<List<TrashEntity>>
+
+    @Query("SELECT * FROM trash WHERE deletedAt < :before")
+    suspend fun olderThan(before: Long): List<TrashEntity>
+
+    @Insert
+    suspend fun insert(e: TrashEntity): Long
+
+    @Query("DELETE FROM trash WHERE id = :id")
+    suspend fun delete(id: Long)
+}

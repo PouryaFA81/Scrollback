@@ -183,3 +183,25 @@ val MediaEntity.isAudio: Boolean get() = kind == MediaKind.AUDIO.id
 val MediaEntity.isRemote: Boolean get() = uri.startsWith("http://") || uri.startsWith("https://") || uri.startsWith("subsonic:") || uri.startsWith("jellyfin:")
 /** What thumbnails should load: a server preview when there is one, else the item itself. */
 val MediaEntity.thumbModel: String get() = thumbUri ?: localUri ?: uri
+
+/**
+ * A local file in the Trash (0.16). It sits in a hidden `.ScrollbackTrash/<slot>/` folder on the same
+ * storage until it is restored or purged 30 days after [deletedAt].
+ * - [kind] RAW: [originalParent], [slotId], [itemId] are absolute paths.
+ * - [kind] SAF: they are document ids inside [treeUri].
+ */
+@Entity(tableName = "trash")
+data class TrashEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val isDir: Boolean,
+    val size: Long,
+    val deletedAt: Long,
+    val kind: String,
+    val treeUri: String?,
+    val originalParent: String,
+    val slotId: String,
+    val itemId: String,
+    /** Feed row that was hidden (marked missing) by this delete; shown again on restore. */
+    val mediaId: Long? = null,
+)

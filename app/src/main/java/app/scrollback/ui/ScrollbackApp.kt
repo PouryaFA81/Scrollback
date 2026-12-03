@@ -176,6 +176,7 @@ private fun AppNav() {
         composable("archives") {
             app.scrollback.feature.files.ArchivesToolScreen(onBack = { nav.popBackStack() }, onBrowse = { nav.navigate("browse?root=${FileRoute.encode(it)}") })
         }
+        composable("trash") { app.scrollback.feature.files.TrashScreen(onBack = { nav.popBackStack() }) }
         composable("category/{cat}") { entry ->
             val cat = runCatching { Category.valueOf(entry.arguments?.getString("cat").orEmpty()) }.getOrDefault(Category.VIDEOS)
             CategoryScreen(cat, onBack = { nav.popBackStack() }, onOpenDoc = { nav.navigate("doc?file=${FileRoute.encodeFile(it)}") }, onSendNearby = { container.nearby.queueNodes(it); nav.navigate("nearby") })
