@@ -381,7 +381,7 @@ class LibraryRepository(
             tagDao.clearRefs(mediaId)
             val ids = tags.map { name ->
                 tagDao.byName(name)?.id ?: tagDao.insert(TagEntity(name = name)).let { newId ->
-                    if (newId > 0) newId else tagDao.byName(name)!!.id
+                    if (newId > 0) newId else tagDao.byName(name)?.id ?: error("Tag vanished while saving: $name")
                 }
             }
             tagDao.insertRefs(ids.map { MediaTagRef(mediaId, it) })

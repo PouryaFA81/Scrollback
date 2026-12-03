@@ -209,7 +209,7 @@ private fun RemoteServerDialog(existing: ServerAccount?, onDismiss: () -> Unit) 
         scope.launch {
             if (!container.localNetwork.ensure(account.baseUrl)) { busy = false; error = app.scrollback.remote.LocalNetwork.DENIED_MESSAGE; return@launch }
             val result = withContext(Dispatchers.IO) {
-                runCatching { container.remoteStorage.connect(account, secret).use { it.list(container.remoteStorage.endpoint(account)!!.root) } }
+                runCatching { container.remoteStorage.connect(account, secret).use { it.list((container.remoteStorage.endpoint(account) ?: error("No server address")).root) } }
             }
             busy = false
             result.onSuccess {

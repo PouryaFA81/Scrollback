@@ -278,11 +278,11 @@ fun FileBrowserScreen(root: FileNode, onBack: () -> Unit, onOpenNote: (FileNode)
                             BarAction("Play", Icons.Outlined.PlayCircle, enabled = selectedNodes.any(::isPlayable)) {
                                 val sel = selectedNodes.filter(::isPlayable); selection = emptySet(); playNodes(ctx, sel, sel.first())
                             },
-                            BarAction("Open with", Icons.AutoMirrored.Outlined.OpenInNew, enabled = single != null && !single.isDir) { val n = single!!; selection = emptySet(); withLocal(listOf(n)) { openWith(ctx, it.first()) } },
-                            BarAction("Convert", Icons.Outlined.Transform, enabled = single != null && !single.isDir) { val n = single!!; selection = emptySet(); onConvert(n) },
+                            BarAction("Open with", Icons.AutoMirrored.Outlined.OpenInNew, enabled = single != null && !single.isDir) { single?.let { n -> selection = emptySet(); withLocal(listOf(n)) { openWith(ctx, it.first()) } } },
+                            BarAction("Convert", Icons.Outlined.Transform, enabled = single != null && !single.isDir) { single?.let { n -> selection = emptySet(); onConvert(n) } },
                             BarAction("Info", Icons.Outlined.Info, enabled = single != null) { info = single },
                             BarAction("Add source", Icons.Outlined.AddToPhotos, enabled = single?.isDir == true) {
-                                val n = single!!
+                                val n = single ?: return@BarAction
                                 container.appScope.launch {
                                     when (n.kind) {
                                         NodeKind.RAW -> container.library.addFolderSource(SourceType.FILE, n.id, n.name)
@@ -427,7 +427,7 @@ fun FileBrowserScreen(root: FileNode, onBack: () -> Unit, onOpenNote: (FileNode)
                 busy = "Compressing…"
                 val r = runCatching { files.compress(nodes, dir, name) { busy = it } }
                 busy = null
-                done(if (r.getOrNull() != null) "Created ${r.getOrNull()!!.name}" else "Couldn't create the zip" + (r.exceptionOrNull()?.message?.let { ": $it" } ?: ""))
+                done(r.getOrNull()?.let { "Created ${it.name}" } ?: "Couldn't create the zip" + (r.exceptionOrNull()?.message?.let { ": $it" } ?: ""))
             }
         }, onDismiss = { compressing = null })
     }

@@ -65,7 +65,7 @@ class VertService(private val context: Context, private val http: OkHttpClient, 
         c.convert(job, to, speed) { p ->
             p.frame?.let { frame = it }; p.fps?.let { fps = it }
             val total = job.totalFrames
-            onStage(Stage.Converting(if (total != null && frame != null) (frame!!.toFloat() / total).coerceIn(0f, 1f) else null, frame, fps))
+            onStage(Stage.Converting(frame.let { f -> if (total != null && f != null) (f.toFloat() / total).coerceIn(0f, 1f) else null }, frame, fps))
         }
         onStage(Stage.Downloading(0f))
         val outName = VertFormats.outputName(name, to)
@@ -78,7 +78,7 @@ class VertService(private val context: Context, private val http: OkHttpClient, 
         }
         val target = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error("Couldn't create the output file")
         try {
-            resolver.openOutputStream(target)!!.use { out -> c.download(job, out) { onStage(Stage.Downloading(it)) } }
+            (resolver.openOutputStream(target) ?: error("Couldn't open the output file")).use { out -> c.download(job, out) { onStage(Stage.Downloading(it)) } }
             resolver.update(target, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
             target
         } catch (e: Throwable) {

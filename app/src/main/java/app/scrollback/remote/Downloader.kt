@@ -29,7 +29,7 @@ class Downloader(private val context: Context, private val http: OkHttpClient, p
             http.newCall(Request.Builder().url(auth.resolve(uri)).build()).execute().use { r ->
                 if (!r.isSuccessful) throw HttpException(r.code, "Download failed")
                 val total = r.body.contentLength().takeIf { it > 0 } ?: size
-                resolver.openOutputStream(target)!!.use { out ->
+                (resolver.openOutputStream(target) ?: error("Couldn't open the output file")).use { out ->
                     val input = r.body.byteStream()
                     val buf = ByteArray(64 * 1024)
                     var done = 0L

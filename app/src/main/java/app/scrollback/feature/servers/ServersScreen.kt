@@ -163,7 +163,7 @@ fun ServersScreen(onBack: () -> Unit, onBrowseNextcloud: (String) -> Unit) {
     when (adding) {
         AccountType.NEXTCLOUD -> AddNextcloudSheet(onDismiss = { adding = null })
         null -> Unit
-        else -> AddPasswordServerSheet(adding!!, onDismiss = { adding = null })
+        else -> AddPasswordServerSheet(adding ?: return, onDismiss = { adding = null })
     }
     selected?.let { id -> accounts.firstOrNull { it.id == id }?.let { a -> AccountSheet(a, onBrowseNextcloud, onDismiss = { selected = null }) } }
 }

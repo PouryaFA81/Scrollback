@@ -155,7 +155,7 @@ fun NoteEditorScreen(file: FileNode, onBack: () -> Unit) {
                 tint = if (dirty) SbColors.TextPrimary else SbColors.TextTertiary)
         }
         CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) { when {
-            failed != null -> EmptyState(Icons.Outlined.Title, "Can't edit this file", failed!!)
+            failed != null -> EmptyState(Icons.Outlined.Title, "Can't edit this file", failed.orEmpty())
             loaded == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = SbColors.TextSecondary) }
             preview -> Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
                 MarkdownView(value.text, Modifier.padding(horizontal = SbSpace.l, vertical = SbSpace.m).navigationBarsPadding())

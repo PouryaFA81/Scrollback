@@ -147,7 +147,7 @@ class Discovery(
         fun localSubnets(): List<Pair<String, Int>> = interfaces().flatMap { n ->
             n.interfaceAddresses.mapNotNull { ia ->
                 val a = ia.address as? Inet4Address ?: return@mapNotNull null
-                if (!Subnet.isPrivate(a)) null else a.hostAddress!! to ia.networkPrefixLength.toInt()
+                if (!Subnet.isPrivate(a)) null else a.hostAddress?.let { it to ia.networkPrefixLength.toInt() }
             }
         }
 

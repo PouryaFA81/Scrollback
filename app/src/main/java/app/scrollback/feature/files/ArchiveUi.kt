@@ -111,7 +111,7 @@ fun ArchivesToolScreen(onBack: () -> Unit, onBrowse: (FileNode) -> Unit) {
             val local = File(ctx.cacheDir, "pick-${System.nanoTime()}-${src.second}")
             val result = runCatching {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    ctx.contentResolver.openInputStream(src.first)!!.use { i -> local.outputStream().use { i.copyTo(it, 256 * 1024) } }
+                    (ctx.contentResolver.openInputStream(src.first) ?: throw java.io.IOException("Can't read the file")).use { i -> local.outputStream().use { i.copyTo(it, 256 * 1024) } }
                 }
                 files.extract(FileNode.raw(local).copy(name = src.second), dest, intoFolder = true) { busy = it }
             }

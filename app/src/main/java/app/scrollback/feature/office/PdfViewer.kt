@@ -275,7 +275,7 @@ private fun PdfPages(doc: PdfDoc, title: String, onBack: () -> Unit, actions: @C
                     supportingText = {
                         val m = matches
                         Text(when {
-                            searchProgress != null -> "Searching… page ${searchProgress!! + 1} of ${doc.pageCount}"
+                            searchProgress != null -> "Searching… page ${(searchProgress ?: 0) + 1} of ${doc.pageCount}"
                             m == null -> "Text search works on PDFs with a text layer"
                             m.isEmpty() -> "No matches"
                             else -> "Page ${m[matchIndex].page + 1} · ${matchIndex + 1} of ${m.size} pages with matches"

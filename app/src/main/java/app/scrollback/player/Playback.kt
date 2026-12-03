@@ -92,7 +92,7 @@ class Playback(private val context: Context, http: OkHttpClient, private val aut
             current = ds
             return ds.open(dataSpec)
         }
-        override fun read(buffer: ByteArray, offset: Int, length: Int): Int = current!!.read(buffer, offset, length)
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int = (current ?: throw java.io.IOException("No open source")).read(buffer, offset, length)
         override fun getUri(): Uri? = current?.uri
         override fun getResponseHeaders(): Map<String, List<String>> = current?.responseHeaders ?: emptyMap()
         override fun close() { current?.close(); current = null }

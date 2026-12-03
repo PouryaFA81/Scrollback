@@ -57,7 +57,7 @@ class Trash(private val context: Context, db: AppDatabase) {
     suspend fun deleteForever(e: TrashEntity) = withContext(Dispatchers.IO) {
         runCatching {
             if (e.kind == NodeKind.RAW.name) File(e.slotId).deleteRecursively()
-            else DocumentsContract.deleteDocument(resolver, doc(e.treeUri!!, e.slotId))
+            else e.treeUri?.let { DocumentsContract.deleteDocument(resolver, doc(it, e.slotId)) }
         }
         dao.delete(e.id)
     }

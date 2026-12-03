@@ -175,7 +175,7 @@ fun ConvertScreen(initial: FileNode?, onBack: () -> Unit) {
                         }
                         error?.let { Text(it, color = SbColors.Danger, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(SbSpace.l)) }
                         result?.let { uri ->
-                            ListRow("Open result", subtitle = "Download/Scrollback/${VertFormats.outputName(source!!.name, target)}",
+                            ListRow("Open result", subtitle = "Download/Scrollback/${VertFormats.outputName(source?.name.orEmpty(), target)}",
                                 leading = { Icon(Icons.Outlined.PlayArrow, null, tint = SbColors.TextPrimary) },
                                 onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, ctx.contentResolver.getType(uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) } })
                             ListRow("Share", leading = { Icon(Icons.Outlined.Share, null, tint = SbColors.TextPrimary) },
@@ -186,7 +186,7 @@ fun ConvertScreen(initial: FileNode?, onBack: () -> Unit) {
             } else if (source != null) {
                 item {
                     SectionCard(title = "${kind?.label} conversion") {
-                        ListRow("Open VERT", subtitle = "VERT converts ${kind?.label?.lowercase()} files inside your browser, so nothing is uploaded. Pick “${source!!.name}” there.",
+                        ListRow("Open VERT", subtitle = "VERT converts ${kind?.label?.lowercase()} files inside your browser, so nothing is uploaded. Pick “${source?.name.orEmpty()}” there.",
                             leading = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, tint = SbColors.TextPrimary) }, onClick = { openVert() })
                     }
                 }

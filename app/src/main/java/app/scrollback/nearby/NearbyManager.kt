@@ -219,7 +219,7 @@ class NearbyManager(
     fun queueNodes(nodes: List<FileNode>) = queue(nodes.filter { !it.isDir }.map { Outgoing(it.name, it.size, it.mime.ifBlank { Mime.guess(it.name) }, node = it) })
 
     private fun describe(uri: Uri): Outgoing? = runCatching {
-        if (uri.scheme == "file") { val f = File(uri.path!!); return@runCatching Outgoing(f.name, f.length(), Mime.guess(f.name), uri) }
+        if (uri.scheme == "file") { val f = File(requireNotNull(uri.path) { "Bad file URI" }); return@runCatching Outgoing(f.name, f.length(), Mime.guess(f.name), uri) }
         var name = uri.lastPathSegment ?: "file"; var size = -1L
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
             if (c.moveToFirst()) { c.getString(0)?.let { name = it }; if (!c.isNull(1)) size = c.getLong(1) }
@@ -239,7 +239,7 @@ class NearbyManager(
             return SendItem(o.name, node.size, o.mime) { context.contentResolver.openInputStream(node.uri) ?: throw IOException("Can't read ${o.name}") }
         }
         val uri = o.uri ?: throw IOException("Nothing to send")
-        if (uri.scheme == "file") { val f = File(uri.path!!); return SendItem(o.name, f.length(), o.mime) { FileInputStream(f) } }
+        if (uri.scheme == "file") { val f = File(uri.path ?: throw IOException("Bad file URI")); return SendItem(o.name, f.length(), o.mime) { FileInputStream(f) } }
         if (o.size >= 0) return SendItem(o.name, o.size, o.mime) { context.contentResolver.openInputStream(uri) ?: throw IOException("Can't read ${o.name}") }
         // Unknown size (some providers): copy first, LocalSend needs the size up front.
         val tmp = File(context.cacheDir, "nearby-out/${System.nanoTime()}/${SafeName.clean(o.name)}").apply { parentFile?.mkdirs() }

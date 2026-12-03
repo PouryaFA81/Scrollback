@@ -136,7 +136,7 @@ class AbRepeat {
         when {
             a == null -> a = nowMs
             b == null -> {
-                val first = a!!
+                val first = a ?: return
                 if (abs(nowMs - first) < 500) return // too short to loop; ignore
                 if (nowMs < first) { b = first; a = nowMs } else b = nowMs
             }
@@ -147,7 +147,10 @@ class AbRepeat {
     fun clear() { a = null; b = null }
 
     /** Where to jump at [nowMs], or null to keep playing. */
-    fun check(nowMs: Long): Long? = if (active && nowMs >= b!!) a else null
+    fun check(nowMs: Long): Long? {
+        val start = a; val end = b
+        return if (start != null && end != null && nowMs >= end) start else null
+    }
 }
 
 /**

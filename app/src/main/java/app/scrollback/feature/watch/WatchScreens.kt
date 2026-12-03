@@ -211,7 +211,7 @@ fun WatchHomeScreen(
                 else -> {
                     val p = pager ?: return@LazyVerticalGrid
                     when {
-                        p.error != null && p.items.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) { ErrorState(p.error!!) { p.reset() } }
+                        p.error != null && p.items.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) { ErrorState(p.error.orEmpty()) { p.reset() } }
                         p.total == 0 -> item(span = { GridItemSpan(maxLineSpan) }) {
                             EmptyState(Icons.Outlined.Movie, when (segment) { 1 -> "No movies"; 2 -> "No shows"; else -> "No collections" }, "Nothing of this kind in this Jellyfin library.")
                         }

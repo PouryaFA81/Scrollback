@@ -60,7 +60,7 @@ class SftpFs(
             val fp = seen
             when {
                 fp != null && pinnedFingerprint == null -> throw UnknownHostKeyException(fp)
-                fp != null && fp != pinnedFingerprint -> throw HostKeyMismatchException(pinnedFingerprint!!, fp)
+                fp != null && fp != pinnedFingerprint -> throw HostKeyMismatchException(pinnedFingerprint.orEmpty(), fp)
                 else -> throw e
             }
         }
