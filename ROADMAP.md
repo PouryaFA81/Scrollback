@@ -117,14 +117,14 @@ and SECURITY.md with a contact address.
 ## Phase B: Feed and gallery quality (next)
 
 Ideas from TikTok, Aves and NewPipe:
-1. **Resume and watch history.** Continue where you left off in each feed. Optionally a "not interested" signal that down-ranks a folder or creator.
+1. **Resume and watch history.** ~~Continue where you left off in each feed.~~ The feed keeps its place and shuffled order (0.15, tightened in 0.16). Watch history is kept; playback starts from the beginning, by design. Optionally a "not interested" signal that down-ranks a folder or creator.
 2. **Smart feeds / dynamic albums** (Aves). Saved filter combinations such as type, folder, date range, duration, rating, tags or "unwatched", pinned as a feed.
 3. **Tags and ratings** on media, with a quick picker on long-press.
 4. **Map view** for geotagged pictures (Aves): OSM raster tiles, opt-in network.
 5. **Picture-in-picture and background audio for videos** (NewPipe).
-6. **Double-tap to like** and a heart animation. A comments/notes overlay per item, stored locally.
+6. ~~**Double-tap to like** and a heart animation.~~ Done in the first versions. A comments/notes overlay per item, stored locally.
 7. **Slow-motion and speed ramps.** Per-item speed memory.
-8. **Trash / recycle bin** with a 30-day restore (CX, Aves, Fossify). Safer than instant delete.
+8. ~~**Trash / recycle bin** with a 30-day restore (CX, Aves, Fossify).~~ Done in 0.16: local deletes go to **Files → Tools → Trash** for 30 days; server deletes stay permanent.
 
 ## Phase C: Music depth (Symfonium, Finamp)
 
@@ -147,7 +147,7 @@ Ideas from TikTok, Aves and NewPipe:
 
 ## Phase E: Platform and distribution
 
-1. **Make the repo public.** The license is chosen: GPL-3.0-or-later (since 0.14). Run `scripts/check-private.sh` first; older history may still need a clean-up. The anonymous update check works once it is public.
+1. ~~**Make the repo public.**~~ Done. The repo is public, GPL-3.0-or-later, with `scripts/check-private.sh` and a gitleaks scan in CI. The anonymous update check works.
 2. **F-Droid / IzzyOnDroid** build flavour without MANAGE_EXTERNAL_STORAGE (SAF only), plus reproducible builds.
 3. **Baseline profiles + R8** tuning for startup. Keep the release APK under about 20 MB.
 4. **Localisation.** Persian first (RTL already supported), and Persian calendar dates (Aves added this).
